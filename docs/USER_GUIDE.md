@@ -373,16 +373,9 @@ Thymeleaf renderer, so it is the only Formatic dependency needed for the bundled
 
 Formatic's example application is a demo, not an endpoint provided by the
 library. In your own Java 21+ Spring Boot application, add
-`formatic-spring-boot-starter-thymeleaf` as an application dependency. While Formatic is unpublished, use the composite
-build instructions in the [README installation section](../README.md#-installation);
-after publication, use the published dependency coordinates. With a local
-Formatic checkout at `../formatic`, configure a Gradle application like this:
-
-```groovy
-// settings.gradle
-rootProject.name = 'contact-app'
-includeBuild('../formatic')
-```
+`formatic-spring-boot-starter-thymeleaf` as an application dependency from Maven Central (see the
+[README installation section](../README.md#-installation)). A Gradle application
+looks like this:
 
 ```groovy
 // build.gradle
@@ -398,6 +391,10 @@ java {
     }
 }
 
+repositories {
+    mavenCentral()
+}
+
 dependencies {
     implementation 'io.github.marccollin:formatic-spring-boot-starter-thymeleaf:0.1.0'
     implementation 'org.springframework.boot:spring-boot-starter-web'
@@ -406,9 +403,7 @@ dependencies {
 ```
 
 The sample Boot version matches this repository's current build; select a
-Spring Boot version compatible with your application. The composite build
-substitutes the local unpublished Formatic modules for their coordinates.
-Declare the Web and Validation starters directly to compile against Spring MVC
+Spring Boot version compatible with your application. Declare the Web and Validation starters directly to compile against Spring MVC
 and Jakarta Validation in the controller and DTO below.
 
 Create a DTO with Formatic field annotations and ordinary JavaBean accessors:
