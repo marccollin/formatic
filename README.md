@@ -1,6 +1,7 @@
 # Formatic
 
 [![Java 21+](https://img.shields.io/badge/Java-21%2B-blue)](https://www.oracle.com/java/technologies/javase/jdk21-archive-downloads.html)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.marccollin/formatic-core)](https://central.sonatype.com/artifact/io.github.marccollin/formatic-core)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 **Generate responsive Thymeleaf forms from Java annotations—with Spring Boot and your choice of CSS framework.**
@@ -40,9 +41,35 @@ the [validation example](docs/USER_GUIDE.md#runnable-validation-example).
 
 ## 📦 Installation
 
-Formatic artifacts are not currently published to Maven Central or another Maven repository, so the coordinates below are not yet resolvable from a repository. Until publication, use the Gradle project dependency or composite build.
+Formatic is published on [Maven Central](https://central.sonatype.com/search?q=io.github.marccollin) under the group ID `io.github.marccollin`. No extra repository is needed beyond `mavenCentral()`.
 
-For applications in this repository's multi-project build:
+**Gradle** (Spring Boot with Thymeleaf):
+
+```groovy
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'io.github.marccollin:formatic-spring-boot-starter-thymeleaf:0.1.0'
+}
+```
+
+**Maven:**
+
+```xml
+<dependency>
+    <groupId>io.github.marccollin</groupId>
+    <artifactId>formatic-spring-boot-starter-thymeleaf</artifactId>
+    <version>0.1.0</version>
+</dependency>
+```
+
+Other modules (for example `formatic-render-jte`, `formatic-render-pebble`, `formatic-schema-json`, or `formatic-validation-jakarta`) use the same group ID and version; see the module table below.
+
+> Formatic is at `0.1.0`, so the API may still change before `1.0.0`. Java package names remain `com.formatic.*`.
+
+To work on Formatic itself, applications in this repository's multi-project build can depend on a project module:
 
 ```groovy
 dependencies {
@@ -77,22 +104,11 @@ labels. A frontend demo and JSON submission endpoint are not implemented yet.
 For server-side checks from the same annotations, see
 [`@FormaticValidated`](docs/USER_GUIDE.md#server-side-validation-with-formaticvalidated).
 
-For a separate Gradle project, add the Formatic checkout as a composite build in `settings.gradle` (adjust the path as needed):
+To test unreleased changes from a local checkout in a separate Gradle project, add it as a composite build in `settings.gradle` (adjust the path as needed). It substitutes the published coordinates with your local modules:
 
 ```groovy
 includeBuild('../formatic')
 ```
-
-Then add the Spring Thymeleaf integration to `build.gradle` (the included build provides the unpublished artifacts):
-
-```groovy
-dependencies {
-    implementation 'io.github.marccollin:formatic-spring-boot-starter-thymeleaf:0.1.0'
-}
-```
-
-The version above is illustrative and must match the checkout's project version.
-**Maven:** Maven dependency coordinates are not available until Formatic publishes artifacts. The dependency table describes the module relationships that will be relevant to consumers after publication.
 
 ### Starting a Spring Boot application
 
