@@ -87,7 +87,7 @@ Then add the Spring Thymeleaf integration to `build.gradle` (the included build 
 
 ```groovy
 dependencies {
-    implementation 'com.formatic:formatic-spring-boot-starter-thymeleaf:1.0.0'
+    implementation 'io.github.marccollin:formatic-spring-boot-starter-thymeleaf:0.1.0'
 }
 ```
 
