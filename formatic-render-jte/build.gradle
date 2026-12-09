@@ -16,3 +16,7 @@ jte {
     generate()
     contentType = 'Html'
 }
+
+tasks.matching { it.name == 'sourcesJar' }.configureEach {
+    dependsOn tasks.named('generateJte')
+}
