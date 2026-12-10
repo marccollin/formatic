@@ -38,6 +38,17 @@ optional title and field metadata. Existing metadata builders continue returning
 var definition = new FormDefinition("Contact", builder.buildMetadata(Contact.class));
 ```
 
+To use a class-level `@FormTitle`, resolve it when constructing the definition:
+
+```java
+var title = FormTitleResolver.find(Contact.class).orElse("Contact");
+var definition = new FormDefinition(title, builder.buildMetadata(Contact.class));
+```
+
+`FormTitleResolver` treats a missing or blank annotation as absent. The
+constructor itself does not inspect the class; callers can still pass a
+context-specific title directly.
+
 The constructor preserves the prepared field order and copies the list into an
 unmodifiable list. Null lists and null elements are rejected; a null title and an
 empty field list are allowed. Metadata elements remain shared and mutable.

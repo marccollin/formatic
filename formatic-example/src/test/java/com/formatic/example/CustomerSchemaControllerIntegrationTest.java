@@ -31,6 +31,7 @@ class CustomerSchemaControllerIntegrationTest {
                 .andExpect(content().contentTypeCompatibleWith("application/json"))
                 .andExpect(jsonPath("$.*", hasSize(2)))
                 .andExpect(jsonPath("$.schema['$schema']").value("https://json-schema.org/draft/2020-12/schema"))
+                .andExpect(jsonPath("$.schema.title").value("Customer details"))
                 .andExpect(jsonPath("$.schema.properties.address.properties.street.type").value("string"))
                 .andExpect(jsonPath("$.schema.properties.address.required[0]").value("street"))
                 .andExpect(jsonPath("$.ui.version").value(1))

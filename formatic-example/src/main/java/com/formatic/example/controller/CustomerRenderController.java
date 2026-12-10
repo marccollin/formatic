@@ -1,6 +1,7 @@
 package com.formatic.example.controller;
 
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
+import com.formatic.core.form.FormTitleResolver;
 import com.formatic.example.dto.CustomerForm;
 import com.formatic.render.FormLayout;
 import com.formatic.render.FormRenderer;
@@ -68,7 +69,8 @@ public class CustomerRenderController {
         String path = request.getContextPath() + "/" + style.engine() + "/customer";
         String action = style.theme() == FormTheme.BOOTSTRAP && style.layout() == FormLayout.VERTICAL
                 ? path : path + "?theme=" + style.theme() + "&layout=" + style.layout();
-        var form = SpringFormRenderModels.fromBinding(style.title(),
+        var title = FormTitleResolver.find(CustomerForm.class).orElse("");
+        var form = SpringFormRenderModels.fromBinding(title,
                 action, metadata.buildMetadata(CustomerForm.class),
                 binding, messages, locale, success, Map.of());
         return new ModelAndView(style.viewName(), FormRendererViewResolver.FORM_MODEL_ATTRIBUTE, form);
