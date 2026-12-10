@@ -1148,7 +1148,10 @@ current URL.
 For Spring MVC, call `SpringFormRenderModels.fromBinding(...)` with the form
 metadata, `BindingResult`, `MessageSource`, and request locale. The adapter keeps
 dotted field names and resolved validation errors, including errors on nested
-DTOs. Pass the resulting model to a [named MVC view](#using-jte-or-pebble-as-spring-mvc-views),
+DTOs. To use a class-level `@FormTitle`, pass
+`FormTitleResolver.find(CustomerForm.class).orElse("Customer")` as the title;
+the adapter does not resolve it automatically. Pass a different title directly
+when the context requires an override. Pass the resulting model to a [named MVC view](#using-jte-or-pebble-as-spring-mvc-views),
 or render it directly as HTML. For CSRF-protected applications, supply the
 framework's token name and value through the model's `hiddenFields` map; the
 renderer does not look up request attributes or add security tokens on its own.

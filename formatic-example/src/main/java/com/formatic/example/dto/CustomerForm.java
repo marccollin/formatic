@@ -1,10 +1,12 @@
 package com.formatic.example.dto;
 
 import com.formatic.core.annotation.NestedForm;
+import com.formatic.core.annotation.FormTitle;
 import com.formatic.core.annotation.TextInput;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 
+@FormTitle("Customer details")
 public class CustomerForm {
     @TextInput(label = "Customer name", required = true)
     private String name;
