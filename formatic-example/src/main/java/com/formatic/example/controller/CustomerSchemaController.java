@@ -2,6 +2,7 @@ package com.formatic.example.controller;
 
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
 import com.formatic.core.form.FormDefinition;
+import com.formatic.core.form.FormTitleResolver;
 import com.formatic.example.dto.CustomerForm;
 import com.formatic.schema.json.JsonFormDefinition;
 import com.formatic.schema.json.DefaultJsonFormExporter;
@@ -28,6 +29,7 @@ public class CustomerSchemaController {
     @GetMapping(path = "/api/forms/customer", produces = MediaType.APPLICATION_JSON_VALUE)
     public JsonFormDefinition definition(Locale locale) {
         var fields = SpringFormFieldLabels.resolve(metadata.buildMetadata(CustomerForm.class), messages, locale);
-        return exporter.export(new FormDefinition("Customer", fields));
+        var title = FormTitleResolver.find(CustomerForm.class).orElse("Customer");
+        return exporter.export(new FormDefinition(title, fields));
     }
 }

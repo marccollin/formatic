@@ -8,7 +8,6 @@ import com.formatic.spring.config.FormaticProperties;
 import com.formatic.spring.config.FormaticSpringAutoConfiguration;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,13 +43,13 @@ class CustomerRenderControllerIntegrationTest {
     MockMvc mvc;
 
     @ParameterizedTest
-    @CsvSource({"jte, JTE", "pebble, Pebble", "thymeleaf, Thymeleaf"})
-    void rendersNestedFieldsWithContextRelativeAction(String engine, String title) throws Exception {
+    @ValueSource(strings = {"jte", "pebble", "thymeleaf"})
+    void rendersNestedFieldsWithContextRelativeAction(String engine) throws Exception {
         String path = "/demo/" + engine + "/customer";
         mvc.perform(get(path).contextPath("/demo"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("formatic-" + engine + "-BOOTSTRAP-VERTICAL"))
-                .andExpect(content().string(containsString("<h2>" + title + " customer form</h2>")))
+                .andExpect(content().string(containsString("<h2>Customer details</h2>")))
                 .andExpect(content().string(containsString("action=\"" + path + "\"")))
                 .andExpect(content().string(containsString("name=\"address.street\"")))
                 .andExpect(content().string(containsString("id=\"address_street\"")));
@@ -62,6 +61,7 @@ class CustomerRenderControllerIntegrationTest {
         mvc.perform(post("/{engine}/customer", engine)
                         .param("name", "Customer").param("address.street", "").param("address.city", "Quebec"))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<h2>Customer details</h2>")))
                 .andExpect(content().string(containsString("aria-describedby=\"address_street-errors\"")))
                 .andExpect(content().string(containsString("Street is required.")))
                 .andExpect(content().string(containsString("value=\"Quebec\"")))
