@@ -134,4 +134,30 @@ class ThymeleafFormRendererTest {
         assertThatIllegalArgumentException().isThrownBy(() -> new ThymeleafFormRenderer(PREFIX + "form.html")
                 .render(new FormRenderModel(null, "//example.com", List.of())));
     }
+
+    @Test
+    void rendersDependentSelectsWithParentsAndTheFilteringScriptOnlyWhenNeeded() {
+        var renderer = new ThymeleafFormRenderer(PREFIX + "form.html");
+        var province = new FormFieldMetadata("address.province", FormFieldType.SELECT, "Province", 1);
+        province.setOptions(List.of(new SelectRadioOption("QC", "Quebec"), new SelectRadioOption("ON", "Ontario")));
+        province.setRequired(true);
+        var city = new FormFieldMetadata("address.city", FormFieldType.SELECT, "City", 2);
+        city.setOptions(List.of(new SelectRadioOption("MTL", "Montreal", "QC"), new SelectRadioOption("TOR", "Toronto", "ON")));
+        city.setRequired(true);
+        city.setDependsOn("address.province");
+
+        String html = renderer.render(new FormRenderModel(null, "", List.of(
+                new RenderField(province, List.of("QC"), List.of()), new RenderField(city, List.of("MTL"), List.of()))));
+        assertThat(html).contains("data-formatic-depends-on=\"address.province\"",
+                        "data-formatic-parent=\"QC\"", "data-formatic-parent=\"ON\"",
+                        "select[data-formatic-depends-on]", "<script>")
+                .containsPattern("<select[^>]*name=\"address.city\"[^>]*>\\s*<option value=\"\">")
+                .containsPattern("value=\"MTL\"[^>]*selected");
+        assertThat(html.indexOf("<script>")).isGreaterThan(html.indexOf("name=\"address.city\""));
+
+        city.setDependsOn(null);
+        String independent = renderer.render(new FormRenderModel(null, "", List.of(
+                new RenderField(province), new RenderField(city))));
+        assertThat(independent).doesNotContain("data-formatic-depends-on", "data-formatic-parent", "<script");
+    }
 }

@@ -605,11 +605,11 @@ public class Editor {
     @TextInput
     private String address2;
 
-    @SelectInput(optionsProvider = "getCities", required = true)
-    private String city;
-
     @SelectInput(optionsProvider = "getProvinces", required = true)
     private String provinceState;
+
+    @SelectInput(optionsProvider = "getCitiesByProvince", dependsOn = "provinceState", required = true)
+    private String city;
 
     @TextInput
     private String country;
@@ -1454,11 +1454,73 @@ cached. Treat these providers as fixed metadata-time options; use an
 application-specific request handler or custom metadata strategy when options
 must change per request.
 
-This provider mechanism supplies options when Formatic builds field metadata;
-it is not a built-in cascading-dropdown or conditional-display system. For
-cascading choices, expose an application endpoint that accepts the parent value
-and use JavaScript or HTMX to fetch and replace the dependent options. For
+This provider mechanism supplies options when Formatic builds field metadata.
+For selects whose choices depend on another select, see
+[Dependent selects (master-detail)](#dependent-selects-master-detail). For
 conditional field visibility, use application JavaScript/HTMX or a custom
-Thymeleaf template. In both cases, validate submitted values on the server;
-client-side visibility or option filtering is not an authorization or validation
-boundary.
+Thymeleaf template.
+
+### Dependent selects (master-detail)
+
+A select can depend on another select of the same form: choosing a value in the
+master changes the options shown in the detail. Declare the master's field name
+with `dependsOn`, and give every detail option the master value it belongs to:
+
+```java
+@SelectInput(optionsProvider = "getProvinces", required = true)
+private String provinceState;
+
+@SelectInput(optionsProvider = "getCitiesByProvince", dependsOn = "provinceState", required = true)
+private String city;
+```
+
+```java
+public List<SelectRadioOption> getCitiesByProvince() {
+    return List.of(
+        new SelectRadioOption("MTL", "Montréal", "QC"),
+        new SelectRadioOption("QCC", "Québec", "QC"),
+        new SelectRadioOption("TOR", "Toronto", "ON")
+    );
+}
+```
+
+A provider returning a `List<Map>` can supply the master value with a `parent`
+key next to `value` and `label`.
+
+This is the **embedded** mode: every detail option is rendered in the page with
+a `data-formatic-parent` attribute, the detail select gets
+`data-formatic-depends-on`, and a small dependency-free script filters the
+options in the browser. The bundled Thymeleaf starter templates (Bootstrap,
+Bulma, Tailwind) and the standalone Thymeleaf, JTE, and Pebble renderers all
+support it; the script only touches `<option>` elements, so it works with any
+CSS library. In the browser:
+
+- On load, only the options of the current master value are shown, and a value
+  selected by the server (an edit form or a redisplay after errors) is kept.
+- When the master changes, the detail is cleared and refiltered, then fires its
+  own `change` event, so chains such as country → province → city work.
+- While the master is empty, the detail is disabled (and therefore not submitted).
+- A single-value detail always gets an empty first option so it can be cleared;
+  `required` still rejects it.
+
+Rules, checked when metadata is built (`ConstraintValidationException`
+otherwise):
+
+- `dependsOn` names another single-value `@SelectInput` of the same form. Use
+  the master's submitted name, which is its Java field name unless `name` is set.
+- In a `@NestedForm`, `dependsOn` refers to a field of the same nested DTO; the
+  nested prefix is added automatically (`address.city` depends on
+  `address.province`).
+- Chains are allowed; cycles are not.
+
+The script is written inline in the form, only when the form contains a
+dependent select. With a strict Content Security Policy that forbids inline
+scripts, override the form template and load the script from
+`com/formatic/render/internal/formatic-dependent-select.js` (in
+`formatic-render-api`) as a static file instead.
+
+Embedded mode suits short lists, since every detail option is sent with the page.
+Filtering is a usability aid only: the server does not yet check that the
+submitted detail value belongs to the submitted master value, so validate that
+pairing in your application. JSON Schema exports list every detail option and
+ignore the dependency.

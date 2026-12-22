@@ -22,6 +22,7 @@ public class FormFieldMetadata {
     private String placeholder;
     private List<SelectRadioOption> options;
     private String optionsProvider;
+    private String dependsOn;
     private int order;
     private String cssClass;
     private String outerCssClass;
@@ -88,6 +89,7 @@ public class FormFieldMetadata {
         this.required = source.required;
         this.placeholder = source.placeholder;
         this.optionsProvider = source.optionsProvider;
+        this.dependsOn = source.dependsOn;
         this.order = source.order;
         this.cssClass = source.cssClass;
         this.outerCssClass = source.outerCssClass;
@@ -288,6 +290,18 @@ public class FormFieldMetadata {
 
     public void setOptionsProvider(String optionsProvider) {
         this.optionsProvider = optionsProvider;
+    }
+
+    /**
+     * Full name of the master select that filters this field's options, or {@code null}.
+     * For nested DTOs the name includes the nested prefix (for example {@code address.province}).
+     */
+    public String getDependsOn() {
+        return dependsOn;
+    }
+
+    public void setDependsOn(String dependsOn) {
+        this.dependsOn = dependsOn == null || dependsOn.isEmpty() ? null : dependsOn;
     }
 
     public int getOrder() {

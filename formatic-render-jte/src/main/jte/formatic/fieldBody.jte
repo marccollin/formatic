@@ -38,13 +38,14 @@
             @if(type == FormFieldType.SELECT)
                 @template.formatic.wrap(css = selectWrapper, content = @`
                 <select class="${view.controlClass(style)}" id="${field.getId()}" name="${field.getName()}"
+                        data-formatic-depends-on="${view.dependsOn()}"
                         multiple="${field.isMultiple()}" required="${field.isRequired()}" disabled="${field.isDisabled()}"
                         aria-invalid="${view.invalid() ? "true" : null}" aria-describedby="${view.describedBy()}">
-                    @if(!field.isRequired() && !field.isMultiple())
+                    @if(view.emptyOption())
                         <option value="">Select…</option>
                     @endif
                     @for(var option : view.options())
-                        <option value="${option.getValue()}" selected="${view.selected(option)}"
+                        <option value="${option.getValue()}" data-formatic-parent="${view.optionParent(option)}" selected="${view.selected(option)}"
                                 disabled="${option.isDisabled()}">${option.getLabel()}</option>
                     @endfor
                 </select>

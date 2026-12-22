@@ -340,6 +340,12 @@ public class FormMetadataProcessor extends AbstractProcessor {
                 String name = getAnnotationValue(values, "name", "");
                 buildMethodBuilder.addStatement("$N.setName($S)", metaObjectName,
                         collected.prefix() + (name.isEmpty() ? propertyName : name));
+                String dependsOn = getAnnotationValue(values, "dependsOn", "");
+                if (!dependsOn.isEmpty()) {
+                    //Generate : [field]Meta.setDependsOn("address.province");
+                    buildMethodBuilder.addStatement("$N.setDependsOn($S)", metaObjectName,
+                            collected.prefix() + dependsOn);
+                }
 
                 //Add the configured object to the list
                 buildMethodBuilder.addStatement("list.add($N)", fieldName + "Meta");

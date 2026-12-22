@@ -59,6 +59,25 @@ public record FieldView(RenderField field) {
         return metadata().getOptions() == null ? List.of() : metadata().getOptions();
     }
 
+    /** Full name of the master select filtering this one, or {@code null}. */
+    public String dependsOn() {
+        return metadata().getType() == FormFieldType.SELECT ? metadata().getDependsOn() : null;
+    }
+
+    /** Value of the {@code data-formatic-parent} attribute for an option, or {@code null}. */
+    public String optionParent(SelectRadioOption option) {
+        return dependsOn() == null || option.getParent() == null ? null : option.getParent();
+    }
+
+    /**
+     * Whether a single select renders an empty first option. A dependent select always
+     * gets one so that it can be cleared when its master changes; {@code required} still
+     * rejects the empty value.
+     */
+    public boolean emptyOption() {
+        return !metadata().isMultiple() && (!metadata().isRequired() || dependsOn() != null);
+    }
+
     public boolean needsMarker() {
         if (metadata().isDisabled()) return false;
         if (type() == FormFieldType.CHECKBOX && !metadata().isMultiple()) return true;

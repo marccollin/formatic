@@ -22,11 +22,12 @@ public class Editor {
     @TextInput
     private String address2;
 
-    @SelectInput(optionsProvider = "getCities", required = true)
-    private String city;
-
     @SelectInput(optionsProvider = "getProvinces", required = true)
     private String provinceState;
+
+    //Master-detail: only the cities of the selected province are shown.
+    @SelectInput(optionsProvider = "getCitiesByProvince", dependsOn = "provinceState", required = true)
+    private String city;
 
     @TextInput(defaultValue = "Canada", disabled = true)
     private String country;

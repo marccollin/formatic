@@ -24,4 +24,5 @@
     {% endfor %}
     <div class="{{ style.submitWrapper() }}"><button class="{{ style.submitClass() }}" type="submit">Submit</button></div>
     {% if grid is not null %}</div>{% endif %}
+    {% if dependentSelectScript is not empty %}<script>{{ dependentSelectScript | raw }}</script>{% endif %}
 </form>

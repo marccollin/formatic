@@ -4,17 +4,23 @@
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.marccollin/formatic-core)](https://central.sonatype.com/artifact/io.github.marccollin/formatic-core)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-**Generate responsive Thymeleaf forms from Java annotations—with Spring Boot and your choice of CSS framework.**
+**Generate responsive HTML forms and JSON Schemas from Java annotations—rendered with Thymeleaf, JTE, or Pebble, with or without Spring Boot, in your choice of CSS framework.**
 
 ![Example Formatic form](formatic_thymeleaf_horizontal_bulma.jpg)
 
 ## ✨ Features
 
-- Generate form fields from annotations on Java DTOs.
+- Generate form fields from annotations on Java DTOs, including nested DTOs (`@NestedForm`).
 - Support text, date/time, range, color, choice, checkbox, file, and other common input types.
-- Integrate with Spring Boot, Spring MVC, and Thymeleaf.
-- Choose bundled Bootstrap, Tailwind CSS, or Bulma templates.
-- Customize field metadata and override Thymeleaf templates.
+- Fill choices with static values or dynamic option providers, and link selects in a master-detail relationship with `dependsOn` (province → city).
+- Render HTML with your choice of template engine:
+  - **Thymeleaf**: Spring Boot starter for Spring MVC, or a standalone renderer without Spring.
+  - **JTE**: precompiled templates, usable standalone or as Spring MVC views.
+  - **Pebble**: usable standalone or as Spring MVC views.
+- Choose bundled Bootstrap, Tailwind CSS, or Bulma templates, in vertical or horizontal layouts.
+- Export forms as **JSON Schema** (Draft 2020-12) and as a combined JSON Schema and **RJSF** UI schema for JavaScript front ends.
+- Validate submissions on the server with the same annotations through Jakarta Validation (`@FormaticValidated`).
+- Customize field metadata, labels (i18n), and override the bundled templates.
 
 ## 🚀 Quick Start
 

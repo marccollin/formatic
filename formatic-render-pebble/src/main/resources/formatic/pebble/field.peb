@@ -54,14 +54,16 @@
         {% else %}
             {% if type == "SELECT" %}
                 {% if selectWrapper is not null %}<div class="{{ selectWrapper }}">{% endif %}
-                <select{% if controlClass is not null %} class="{{ controlClass }}"{% endif %} id="{{ id }}" name="{{ name }}"
+                {% set dependsOn = view.dependsOn() %}
+                <select{% if controlClass is not null %} class="{{ controlClass }}"{% endif %} id="{{ id }}" name="{{ name }}"{% if dependsOn is not null %} data-formatic-depends-on="{{ dependsOn }}"{% endif %}
                         {% if field.multiple %}multiple{% endif %}{% if field.required %} required{% endif %}{% if field.disabled %} disabled{% endif %}
                         {% if invalid %}aria-invalid="true"{% endif %}{% if describedBy is not null %} aria-describedby="{{ describedBy }}"{% endif %}>
-                    {% if not field.required and not field.multiple %}
+                    {% if view.emptyOption() %}
                         <option value="">Select…</option>
                     {% endif %}
                     {% for option in view.options() %}
-                        <option value="{{ option.value }}"{% if view.selected(option) %} selected{% endif %}{% if option.disabled %} disabled{% endif %}>{{ option.label }}</option>
+                        {% set optionParent = view.optionParent(option) %}
+                        <option value="{{ option.value }}"{% if optionParent is not null %} data-formatic-parent="{{ optionParent }}"{% endif %}{% if view.selected(option) %} selected{% endif %}{% if option.disabled %} disabled{% endif %}>{{ option.label }}</option>
                     {% endfor %}
                 </select>
                 {% if selectWrapper is not null %}</div>{% endif %}

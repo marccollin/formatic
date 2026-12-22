@@ -42,6 +42,9 @@
                             type="submit">Submit</button>
                 </div>
             </div>
+            <th:block th:with="dependentSelectScript=${T(com.formatic.render.internal.FormView).dependentSelectScript(fields)}">
+                <script th:if="${dependentSelectScript != null}" th:utext="${dependentSelectScript}"></script>
+            </th:block>
         </form>
     </div>
 </section>
