@@ -25,6 +25,7 @@ public final class FormMetadataNaming {
             }
             result.add(field);
         }
+        FormFieldDependencies.validate(result, location);
         return result;
     }
 }

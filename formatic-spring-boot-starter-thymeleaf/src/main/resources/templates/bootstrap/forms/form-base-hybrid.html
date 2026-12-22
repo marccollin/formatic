@@ -42,6 +42,9 @@
 
         </div>
         <button class="btn btn-primary" type="submit">Submit</button>
+        <th:block th:with="dependentSelectScript=${T(com.formatic.render.internal.FormView).dependentSelectScript(fields)}">
+            <script th:if="${dependentSelectScript != null}" th:utext="${dependentSelectScript}"></script>
+        </th:block>
     </form>
 
     <script th:inline="javascript">
@@ -50,13 +53,32 @@
 
         fetch(`/api/editors/${editorId}`)
             .then(res => res.json())
-            .then(data => populateFields(data));
+            .then(data => {
+                const dependents = [];
+                populateFields(data, '', dependents);
+                //Dependent selects last, in page order, so each master has refiltered its detail first.
+                dependents.sort((a, b) => a.select.compareDocumentPosition(b.select) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+                    .forEach(({select, value}) => setSelectValue(select, value));
+            });
 
-        function populateFields(data, prefix = '') {
+        function setSelectValue(select, fieldValue) {
+            if (select.multiple) {
+                const values = Array.isArray(fieldValue) ? fieldValue.map(String) : [];
+                Array.from(select.options).forEach(option => {
+                    option.selected = values.includes(option.value);
+                });
+            } else {
+                select.value = fieldValue ?? '';
+            }
+            //Lets dependent selects (data-formatic-depends-on) refilter their options.
+            select.dispatchEvent(new Event('change', {bubbles: true}));
+        }
+
+        function populateFields(data, prefix = '', dependents = []) {
                 Object.entries(data).forEach(([fieldName, fieldValue]) => {
                     fieldName = prefix + fieldName;
                     if (fieldValue !== null && typeof fieldValue === 'object' && !Array.isArray(fieldValue)) {
-                        populateFields(fieldValue, fieldName + '.');
+                        populateFields(fieldValue, fieldName + '.', dependents);
                         return;
                     }
                     const elements = document.querySelectorAll(`[name="${fieldName}"]`);
@@ -75,13 +97,10 @@
                         });
                     } else if (elements[0].tagName === 'SELECT') {
                         const select = elements[0];
-                        if (select.multiple) {
-                            const values = Array.isArray(fieldValue) ? fieldValue.map(String) : [];
-                            Array.from(select.options).forEach(option => {
-                                option.selected = values.includes(option.value);
-                            });
+                        if (select.hasAttribute('data-formatic-depends-on')) {
+                            dependents.push({select, value: fieldValue});
                         } else {
-                            select.value = fieldValue ?? '';
+                            setSelectValue(select, fieldValue);
                         }
                     } else {
                         elements.forEach(el => {

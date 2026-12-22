@@ -88,7 +88,8 @@ public class OptionsProviderService {
                 Map<String, Object> objMap = (Map<String, Object>) map;
                 String value = String.valueOf(objMap.get("value"));
                 String label = String.valueOf(objMap.get("label"));
-                yield new SelectRadioOption(value, label);
+                Object parent = objMap.get("parent");
+                yield new SelectRadioOption(value, label, parent == null ? null : String.valueOf(parent));
             }
             default -> {
                 String str = item.toString();

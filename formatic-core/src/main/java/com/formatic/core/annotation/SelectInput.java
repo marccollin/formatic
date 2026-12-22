@@ -24,6 +24,13 @@ public @interface SelectInput {
     String[] options() default {}; //e.g., {"1:Yes", "0:No"}
 
     String optionsProvider() default "";
+    /**
+     * Name of another single-value select in the same form (or the same nested DTO)
+     * that filters this select's options. Only options whose
+     * {@link com.formatic.core.form.SelectRadioOption#getParent() parent} equals the
+     * selected master value are shown.
+     */
+    String dependsOn() default "";
 
     boolean multiple() default false;
 

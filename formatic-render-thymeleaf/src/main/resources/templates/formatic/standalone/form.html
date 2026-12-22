@@ -10,4 +10,5 @@
         <th:block th:each="view : ${fields}" th:insert="~{templates/formatic/standalone/field.html :: field(${view}, ${style})}"></th:block>
         <div th:class="${style.submitWrapper()}"><button th:class="${style.submitClass()}" type="submit">Submit</button></div>
     </div>
+    <script th:if="${dependentSelectScript != null}" th:utext="${dependentSelectScript}"></script>
 </form>

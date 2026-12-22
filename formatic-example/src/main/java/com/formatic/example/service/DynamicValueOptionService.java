@@ -22,6 +22,22 @@ public class DynamicValueOptionService {
         );
     }
 
+    /**
+     * Cities tagged with their province, for a select declared with
+     * {@code dependsOn = "provinceState"}.
+     */
+    public List<SelectRadioOption> getCitiesByProvince() {
+        return Arrays.asList(
+                new SelectRadioOption("MTL", "Montréal", "QC"),
+                new SelectRadioOption("QCC", "Québec", "QC"),
+                new SelectRadioOption("LONG", "Longueuil", "QC"),
+                new SelectRadioOption("TOR", "Toronto", "ON"),
+                new SelectRadioOption("OTT", "Ottawa", "ON"),
+                new SelectRadioOption("CAL", "Calgary", "AL"),
+                new SelectRadioOption("EDM", "Edmonton", "AL")
+        );
+    }
+
     public List<SelectRadioOption> getProvinces() {
         return Arrays.asList(
                 new SelectRadioOption("QC", "Quebec"),

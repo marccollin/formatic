@@ -1,5 +1,9 @@
 package com.formatic.example;
 
+import com.formatic.core.form.SelectRadioOption;
+import com.formatic.core.form.FormFieldType;
+import com.formatic.core.form.FormFieldMetadata;
+import org.junit.jupiter.params.provider.CsvSource;
 import com.formatic.core.builder.BytecodeFormFieldMetadataBuilder;
 import com.formatic.core.builder.CompileTimeFormFieldMetadataBuilder;
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
@@ -39,6 +43,8 @@ import java.util.stream.Stream;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.doThrow;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -126,6 +132,45 @@ class FormaticControllerIntegrationTest {
                 .andExpect(view().name("bootstrap/forms/vertical/form-base"))
                 .andExpect(content().string(containsString("name=\"comment\"")))
                 .andExpect(content().string(containsString("value=\"J4J1T5\"")));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"BOOTSTRAP,VERTICAL", "BOOTSTRAP,HORIZONTAL", "BULMA,VERTICAL", "BULMA,HORIZONTAL",
+            "TAILWIND,VERTICAL", "TAILWIND,HORIZONTAL"})
+    void starterTemplatesRenderDependentSelects(String cssLibrary, String layout) throws Exception {
+        var province = new FormFieldMetadata("provinceState", FormFieldType.SELECT, "Province", 1);
+        province.setOptions(List.of(new SelectRadioOption("QC", "Quebec"), new SelectRadioOption("ON", "Ontario")));
+        province.setRequired(true);
+        var city = new FormFieldMetadata("city", FormFieldType.SELECT, "City", 2);
+        city.setOptions(List.of(new SelectRadioOption("MTL", "Montreal", "QC"),
+                new SelectRadioOption("TOR", "Toronto", "ON")));
+        city.setRequired(true);
+        city.setDependsOn("provinceState");
+        when(reflectionBuilder.buildMetadata(Editor.class)).thenReturn(List.of(province, city));
+
+        mockMvc.perform(get("/form")
+                        .param("class", Editor.class.getName())
+                        .param("cssLibrary", cssLibrary)
+                        .param("form", layout)
+                        .param("mode", "REFLECTION"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-formatic-depends-on=\"provinceState\"")))
+                .andExpect(content().string(containsString("data-formatic-parent=\"QC\"")))
+                .andExpect(content().string(containsString("data-formatic-parent=\"ON\"")))
+                .andExpect(content().string(containsString("select[data-formatic-depends-on]")))
+                .andExpect(content().string(matchesPattern(
+                        "(?s).*name=\"city\"[^>]*>\\s*<option value=\"\">.*")));
+    }
+
+    @Test
+    void starterTemplatesOmitTheScriptWithoutDependentSelects() throws Exception {
+        mockMvc.perform(get("/form")
+                        .param("class", Editor.class.getName())
+                        .param("cssLibrary", "BOOTSTRAP")
+                        .param("mode", "REFLECTION"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("data-formatic-depends-on"))))
+                .andExpect(content().string(not(containsString("select[data-formatic-depends-on]"))));
     }
 
     @Test

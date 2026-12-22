@@ -14,10 +14,20 @@ public class SelectRadioOption {
     private boolean selected;
     private boolean disabled;
     private String group;
+    private String parent;
 
     public SelectRadioOption(String value, String label) {
         this.value = value;
         this.label = label;
+    }
+
+    /**
+     * Creates an option that belongs to a master value, for selects declared with
+     * {@code dependsOn}.
+     */
+    public SelectRadioOption(String value, String label, String parent) {
+        this(value, label);
+        this.parent = parent;
     }
 
     @Override
@@ -80,5 +90,17 @@ public class SelectRadioOption {
 
     public void setGroup(String group) {
         this.group = group;
+    }
+
+    /**
+     * Value of the master select this option belongs to, or {@code null}.
+     * Used only when the field declares {@code dependsOn}.
+     */
+    public String getParent() {
+        return parent;
+    }
+
+    public void setParent(String parent) {
+        this.parent = parent;
     }
 }

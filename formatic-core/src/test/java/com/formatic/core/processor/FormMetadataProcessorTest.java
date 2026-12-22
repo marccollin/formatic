@@ -67,6 +67,8 @@ class FormMetadataProcessorTest {
                         @CheckboxInput(defaultChecked = true) private String enabled;
                         @CheckboxInput private Boolean optional;
                         @RadioInput(options = {"visa:Visa", "cash:Cash"}, defaultValue = "cash") private String payment;
+                        @SelectInput(options = {"QC:Quebec", "ON:Ontario"}) private String province;
+                        @SelectInput(options = {"MTL:Montreal"}, dependsOn = "province") private String district;
                     }
                     public static class Location {
                         @TextInput private String city;
@@ -96,6 +98,9 @@ class FormMetadataProcessorTest {
             List<?> original = (List<?>) loader.loadClass("fixture.CustomerFormMetadata")
                     .getMethod("getMetadata").invoke(null);
             assertThat(((FormFieldMetadata) original.get(1)).getId()).isEqualTo("billing.street");
+            assertThat(original).map(FormFieldMetadata.class::cast)
+                    .filteredOn(field -> field.getName().equals("shipping.district"))
+                    .singleElement().extracting(FormFieldMetadata::getDependsOn).isEqualTo("shipping.province");
         }
     }
 

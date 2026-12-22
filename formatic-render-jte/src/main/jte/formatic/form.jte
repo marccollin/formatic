@@ -28,4 +28,7 @@
         @endfor
         <div class="${style.submitWrapper()}"><button class="${style.submitClass()}" type="submit">Submit</button></div>
     `)
+    @if(FormView.dependentSelectScript(form) != null)
+        <script>$unsafe{FormView.dependentSelectScript(form)}</script>
+    @endif
 </form>
