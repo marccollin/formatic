@@ -355,4 +355,94 @@ class DefaultJsonSchemaExporterTest {
         @TextInput(minLength = 2, readonly = true) private String name;
         @NumberInput(min = 0, max = 120) private int age;
     }
+
+    private List<FormFieldMetadata> conditionalForm() {
+        var hasCompany = field("hasCompany", FormFieldType.CHECKBOX, FormDataType.BOOLEAN);
+        var companyName = field("companyName", FormFieldType.TEXT, FormDataType.STRING);
+        companyName.setRequired(true);
+        companyName.setDisplayCondition("hasCompany");
+        var payment = field("payment", FormFieldType.RADIO, FormDataType.STRING);
+        payment.setOptions(List.of(new SelectRadioOption("visa", "Visa"), new SelectRadioOption("cash", "Cash")));
+        var cardHolder = field("cardHolder", FormFieldType.TEXT, FormDataType.STRING);
+        cardHolder.setRequired(true);
+        cardHolder.setDisplayCondition("payment=visa");
+        var cardNumber = field("cardNumber", FormFieldType.TEXT, FormDataType.STRING);
+        cardNumber.setRequired(true);
+        cardNumber.setDisplayCondition("cardHolder");
+        var age = field("age", FormFieldType.NUMBER, FormDataType.INTEGER);
+        var guardian = field("guardian", FormFieldType.TEXT, FormDataType.STRING);
+        guardian.setRequired(true);
+        guardian.setDisplayCondition("age=16,17");
+        var kind = field("billing.kind", FormFieldType.SELECT, FormDataType.STRING);
+        kind.setOptions(List.of(new SelectRadioOption("PERSON", "Person"), new SelectRadioOption("COMPANY", "Company")));
+        var vat = field("billing.vat", FormFieldType.TEXT, FormDataType.STRING);
+        vat.setRequired(true);
+        vat.setDisplayCondition("billing.kind!=PERSON");
+        var tags = field("tags", FormFieldType.SELECT, FormDataType.ARRAY);
+        tags.setMultiple(true);
+        tags.setItemDataType(FormDataType.STRING);
+        tags.setOptions(List.of(new SelectRadioOption("java", "Java"), new SelectRadioOption("web", "Web")));
+        var javaVersion = field("javaVersion", FormFieldType.TEXT, FormDataType.STRING);
+        javaVersion.setRequired(true);
+        javaVersion.setDisplayCondition("tags=java");
+        var newsletter = field("newsletter", FormFieldType.TEXT, FormDataType.STRING);
+        newsletter.setRequired(true);
+        newsletter.setDisplayCondition("!hasCompany");
+        return List.of(hasCompany, companyName, payment, cardHolder, cardNumber, age, guardian, kind, vat,
+                tags, javaVersion, newsletter);
+    }
+
+    @Test
+    void exportsDisplayConditionsAsConditionalBranchesWithTheRenderersSemantics() throws Exception {
+        ObjectNode schema = exporter.export(new FormDefinition(null, conditionalForm()));
+        assertThat(validator.getSchema(SchemaLocation.of(DefaultJsonSchemaExporter.DIALECT)).validate(schema)).isEmpty();
+        assertThat(schema.at("/properties").has("companyName")).isFalse();
+        assertThat(schema.at("/required").toString()).doesNotContain("companyName", "billing");
+        assertThat(schema.at("/properties/billing/properties").has("vat")).isFalse();
+
+        String base = "\"newsletter\":\"yes\"";
+        assertValid(schema, "{" + base + "}");
+        assertValid(schema, "{\"hasCompany\":false," + base + "}");
+        assertInvalid(schema, "{}");                                       // !hasCompany -> newsletter required
+        assertInvalid(schema, "{\"hasCompany\":true}");                    // companyName required
+        assertValid(schema, "{\"hasCompany\":true,\"companyName\":\"ACME\"}");
+        assertInvalid(schema, "{\"payment\":\"visa\"," + base + "}");
+        assertInvalid(schema, "{\"payment\":\"visa\",\"cardHolder\":\"Al\"," + base + "}"); // chain: cardNumber
+        assertValid(schema, "{\"payment\":\"visa\",\"cardHolder\":\"Al\",\"cardNumber\":\"1\"," + base + "}");
+        // cardHolder is hidden with cash, so cardNumber is hidden too even though cardHolder has a value.
+        assertValid(schema, "{\"payment\":\"cash\",\"cardHolder\":\"Al\"," + base + "}");
+        assertInvalid(schema, "{\"age\":17," + base + "}");
+        assertValid(schema, "{\"age\":18," + base + "}");
+        assertInvalid(schema, "{\"billing\":{\"kind\":\"COMPANY\"}," + base + "}");
+        assertInvalid(schema, "{\"billing\":{}," + base + "}");           // != matches an absent value
+        assertValid(schema, "{\"billing\":{\"kind\":\"PERSON\"}," + base + "}");
+        assertValid(schema, "{\"billing\":{\"kind\":\"COMPANY\",\"vat\":\"FR1\"}," + base + "}");
+        assertInvalid(schema, "{\"tags\":[\"web\",\"java\"]," + base + "}");
+        assertValid(schema, "{\"tags\":[\"web\"]," + base + "}");
+        // A conditional field keeps its own constraints while shown.
+        assertInvalid(schema, "{\"hasCompany\":true,\"companyName\":1}");
+    }
+
+    @Test
+    void rejectsDisplayConditionsThatCannotBeExported() {
+        var kind = field("kind", FormFieldType.TEXT, FormDataType.STRING);
+        var vat = field("billing.vat", FormFieldType.TEXT, FormDataType.STRING);
+        vat.setDisplayCondition("kind");
+        assertThatThrownBy(() -> exporter.export(new FormDefinition(null, List.of(kind, vat))))
+                .isInstanceOf(JsonSchemaExportException.class).hasMessageContaining("same object");
+
+        var age = field("age", FormFieldType.NUMBER, FormDataType.INTEGER);
+        var guardian = field("guardian", FormFieldType.TEXT, FormDataType.STRING);
+        guardian.setDisplayCondition("age=minor");
+        assertThatThrownBy(() -> exporter.export(new FormDefinition(null, List.of(age, guardian))))
+                .isInstanceOf(JsonSchemaExportException.class).hasMessageContaining("not a number");
+
+        guardian.setDisplayCondition("missing");
+        assertThatThrownBy(() -> exporter.export(new FormDefinition(null, List.of(age, guardian))))
+                .isInstanceOf(JsonSchemaExportException.class).hasMessageContaining("unknown field missing");
+    }
+
+    private void assertInvalid(ObjectNode schema, String instance) throws Exception {
+        assertThat(validator.getSchema(schema).validate(mapper.readTree(instance))).as(instance).isNotEmpty();
+    }
 }

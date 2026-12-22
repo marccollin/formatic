@@ -74,6 +74,10 @@ public class Editor {
     @RadioInput(options = {"visa:Visa", "paypal:Paypal"})
     private String paymentMethod;
 
+    //Shown only when the Visa payment method is selected.
+    @TextInput(label = "Card holder", displayCondition = "paymentMethod=visa")
+    private String cardHolder;
+
     public Long getIdEditeur() {
         return idEditeur;
     }
@@ -240,5 +244,13 @@ public class Editor {
 
     public void setPaymentMethod(String paymentMethod) {
         this.paymentMethod = paymentMethod;
+    }
+
+    public String getCardHolder() {
+        return cardHolder;
+    }
+
+    public void setCardHolder(String cardHolder) {
+        this.cardHolder = cardHolder;
     }
 }

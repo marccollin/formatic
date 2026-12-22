@@ -49,6 +49,8 @@ public final class DefaultJsonSchemaExporter implements JsonSchemaExporter {
         if (form.title() != null) {
             root.put("title", form.title());
         }
+        var conditions = new DisplayConditionSchemas(form.fields());
+        Set<String> conditionalPaths = new HashSet<>();
         for (FormFieldMetadata field : form.fields()) {
             String path = field.getName();
             if (path == null || path.isEmpty()) {
@@ -68,6 +70,7 @@ public final class DefaultJsonSchemaExporter implements JsonSchemaExporter {
             } catch (IllegalArgumentException exception) {
                 throw new JsonSchemaExportException(path, "invalid metadata: " + exception.getMessage(), exception);
             }
+            boolean conditional = DisplayConditionSchemas.conditional(field);
             ObjectNode parent = root;
             for (int i = 0; i < segments.length - 1; i++) {
                 ObjectNode properties = (ObjectNode) parent.get("properties");
@@ -78,19 +81,44 @@ public final class DefaultJsonSchemaExporter implements JsonSchemaExporter {
                 } else if (!existing.path("type").asText().equals("object")) {
                     throw error(field, "leaf/object binding path collision");
                 }
-                if (field.isRequired()) {
+                if (field.isRequired() && !conditional) {
                     require(parent, segments[i]);
                 }
                 parent = (ObjectNode) existing;
             }
             String name = segments[segments.length - 1];
             ObjectNode properties = (ObjectNode) parent.get("properties");
-            if (properties.has(name)) {
+            if (properties.has(name) || conditional && !conditionalPaths.add(path)) {
                 throw error(field, "duplicate or leaf/object binding path collision");
             }
-            properties.set(name, leaf);
-            if (field.isRequired()) {
-                require(parent, name);
+            if (conditional) {
+                //Shown only while its condition holds: declared, and required, in the matching branch.
+                ArrayNode allOf = parent.has("allOf") ? (ArrayNode) parent.get("allOf") : parent.putArray("allOf");
+                ObjectNode branch = allOf.addObject();
+                branch.set("if", conditions.condition(field));
+                ObjectNode then = branch.putObject("then");
+                then.putObject("properties").set(name, leaf);
+                if (field.isRequired()) {
+                    then.putArray("required").add(name);
+                }
+            } else {
+                properties.set(name, leaf);
+                if (field.isRequired()) {
+                    require(parent, name);
+                }
+            }
+        }
+        for (String path : conditionalPaths) {
+            String parentPath = DisplayConditionSchemas.parent(path);
+            String name = DisplayConditionSchemas.leaf(path);
+            ObjectNode parent = root;
+            if (!parentPath.isEmpty()) {
+                for (String segment : parentPath.split("\\.")) {
+                    parent = (ObjectNode) parent.get("properties").get(segment);
+                }
+            }
+            if (parent.get("properties").has(name)) {
+                throw new JsonSchemaExportException(path, "duplicate or leaf/object binding path collision");
             }
         }
         return root;

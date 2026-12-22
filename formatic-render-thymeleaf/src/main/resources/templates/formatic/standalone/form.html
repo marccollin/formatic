@@ -11,4 +11,5 @@
         <div th:class="${style.submitWrapper()}"><button th:class="${style.submitClass()}" type="submit">Submit</button></div>
     </div>
     <script th:if="${dependentSelectScript != null}" th:utext="${dependentSelectScript}"></script>
+    <script th:if="${displayConditionScript != null}" th:utext="${displayConditionScript}"></script>
 </form>

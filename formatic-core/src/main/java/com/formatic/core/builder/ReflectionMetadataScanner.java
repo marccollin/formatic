@@ -3,6 +3,7 @@ package com.formatic.core.builder;
 import com.formatic.core.annotation.NestedForm;
 import com.formatic.core.annotation.handler.FormFieldAnnotationHandler;
 import com.formatic.core.form.ConstraintValidationException;
+import com.formatic.core.form.FormDisplayConditions;
 import com.formatic.core.form.FormConstraintValidator;
 import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FormDataTypes;
@@ -57,6 +58,8 @@ final class ReflectionMetadataScanner {
                     if (metadata.getDependsOn() != null) {
                         metadata.setDependsOn(prefix + metadata.getDependsOn());
                     }
+                    metadata.setDisplayCondition(FormDisplayConditions.resolve(field, prefix,
+                            root + "." + prefix + field.getName()));
                     FormConstraintValidator.validate(metadata, root + "." + prefix + field.getName());
                     local.add(metadata);
                 }

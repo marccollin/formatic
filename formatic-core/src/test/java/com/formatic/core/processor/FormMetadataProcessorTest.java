@@ -69,6 +69,7 @@ class FormMetadataProcessorTest {
                         @RadioInput(options = {"visa:Visa", "cash:Cash"}, defaultValue = "cash") private String payment;
                         @SelectInput(options = {"QC:Quebec", "ON:Ontario"}) private String province;
                         @SelectInput(options = {"MTL:Montreal"}, dependsOn = "province") private String district;
+                        @TextInput(displayCondition = "payment=visa") private String cardHolder;
                     }
                     public static class Location {
                         @TextInput private String city;
@@ -101,6 +102,10 @@ class FormMetadataProcessorTest {
             assertThat(original).map(FormFieldMetadata.class::cast)
                     .filteredOn(field -> field.getName().equals("shipping.district"))
                     .singleElement().extracting(FormFieldMetadata::getDependsOn).isEqualTo("shipping.province");
+            assertThat(original).map(FormFieldMetadata.class::cast)
+                    .filteredOn(field -> field.getName().equals("shipping.cardHolder"))
+                    .singleElement().extracting(FormFieldMetadata::getDisplayCondition)
+                    .isEqualTo("shipping.payment=visa");
         }
     }
 

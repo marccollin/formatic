@@ -18,6 +18,10 @@ public final class FormValueValidator {
         var violations = new ArrayList<FormValueViolation>();
         for (int i = 0; i < fields.size(); i++) {
             var field = fields.get(i);
+            //A field hidden by its displayCondition is not submitted by the browser: skip its checks.
+            if (!FormDisplayConditions.visible(field, fields, values)) {
+                continue;
+            }
             Object value = values.apply(field.getName());
             boolean empty = value == null || value instanceof CharSequence text && text.isEmpty()
                     || value instanceof Collection<?> items && items.isEmpty()

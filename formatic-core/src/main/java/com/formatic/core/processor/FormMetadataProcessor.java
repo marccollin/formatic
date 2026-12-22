@@ -3,6 +3,7 @@ package com.formatic.core.processor;
 import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FormConstraintValidator;
 import com.formatic.core.form.ConstraintValidationException;
+import com.formatic.core.form.FormDisplayConditions;
 import com.formatic.core.form.FormDataType;
 import com.formatic.core.form.FormDataTypes;
 import com.palantir.javapoet.*;
@@ -345,6 +346,13 @@ public class FormMetadataProcessor extends AbstractProcessor {
                     //Generate : [field]Meta.setDependsOn("address.province");
                     buildMethodBuilder.addStatement("$N.setDependsOn($S)", metaObjectName,
                             collected.prefix() + dependsOn);
+                }
+                String displayCondition = getAnnotationValue(values, "displayCondition", "");
+                if (!displayCondition.isEmpty()) {
+                    displayCondition = FormDisplayConditions.canonical(displayCondition, collected.prefix(),
+                            classElement.getQualifiedName() + "." + collected.prefix() + propertyName);
+                    //Generate : [field]Meta.setDisplayCondition("address.hasCompany");
+                    buildMethodBuilder.addStatement("$N.setDisplayCondition($S)", metaObjectName, displayCondition);
                 }
 
                 //Add the configured object to the list

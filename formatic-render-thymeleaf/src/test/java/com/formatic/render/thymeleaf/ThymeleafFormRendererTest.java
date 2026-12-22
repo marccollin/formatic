@@ -160,4 +160,32 @@ class ThymeleafFormRendererTest {
                 new RenderField(province), new RenderField(city))));
         assertThat(independent).doesNotContain("data-formatic-depends-on", "data-formatic-parent", "<script");
     }
+
+    @Test
+    void rendersDisplayConditionsOnFieldWrappersAndTheScriptOnlyWhenNeeded() {
+        var renderer = new ThymeleafFormRenderer(PREFIX + "form.html");
+        var hasCompany = new FormFieldMetadata("hasCompany", FormFieldType.CHECKBOX, "Has company", 1);
+        var company = new FormFieldMetadata("companyName", FormFieldType.TEXT, "Company", 2);
+        company.setDisplayCondition("hasCompany");
+        var payment = new FormFieldMetadata("payment", FormFieldType.RADIO, "Payment", 3);
+        payment.setOptions(List.of(new SelectRadioOption("visa", "Visa"), new SelectRadioOption("cash", "Cash")));
+        payment.setDisplayCondition("hasCompany");
+        var token = new FormFieldMetadata("token", FormFieldType.HIDDEN, "Token", 4);
+        token.setDisplayCondition("payment=visa");
+
+        String html = renderer.render(new FormRenderModel(null, "", List.of(new RenderField(hasCompany),
+                new RenderField(company), new RenderField(payment), new RenderField(token))));
+        assertThat(html).containsPattern("<div[^>]*data-formatic-display-condition=\"hasCompany\"[^>]*>\\s*<label[^>]*for=\"companyName\"")
+                .containsPattern("<fieldset[^>]*data-formatic-display-condition=\"hasCompany\"")
+                .containsPattern("<input[^>]*type=\"hidden\"[^>]*data-formatic-display-condition=\"payment=visa\"|<input[^>]*data-formatic-display-condition=\"payment=visa\"[^>]*type=\"hidden\"")
+                .contains("[data-formatic-display-condition]", "<script>");
+        assertThat(html.indexOf("<script>")).isGreaterThan(html.indexOf("name=\"token\""));
+
+        company.setDisplayCondition(null);
+        payment.setDisplayCondition("");
+        token.setDisplayCondition(null);
+        assertThat(renderer.render(new FormRenderModel(null, "", List.of(new RenderField(hasCompany),
+                new RenderField(company), new RenderField(payment), new RenderField(token)))))
+                .doesNotContain("data-formatic-display-condition", "<script");
+    }
 }

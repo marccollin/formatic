@@ -11,17 +11,18 @@
 {% set body = style.fieldBody(singleCheckbox) %}
 {% set selectWrapper = style.selectWrapper(field.multiple, invalid) %}
 {% set controlClass = view.controlClass(style) %}
+{% set condition = view.displayCondition() %}
 {% if type == "HIDDEN" %}
-    <input type="hidden" id="{{ id }}" name="{{ name }}"{% if value is not null %} value="{{ value }}"{% endif %}{% if field.disabled %} disabled{% endif %}>
+    <input type="hidden"{% if condition is not null %} data-formatic-display-condition="{{ condition }}"{% endif %} id="{{ id }}" name="{{ name }}"{% if value is not null %} value="{{ value }}"{% endif %}{% if field.disabled %} disabled{% endif %}>
 {% elseif type == "LABEL" %}
     {% set labelWrapper = style.labelWrapper(field.outerCssClass) %}
-    <div{% if labelWrapper is not null %} class="{{ labelWrapper }}"{% endif %} id="{{ id }}">{{ field.label }}</div>
+    <div{% if labelWrapper is not null %} class="{{ labelWrapper }}"{% endif %}{% if condition is not null %} data-formatic-display-condition="{{ condition }}"{% endif %} id="{{ id }}">{{ field.label }}</div>
 {% else %}
     {% if group %}
-        <fieldset{% if outerClass is not null %} class="{{ outerClass }}"{% endif %} id="{{ id }}">
+        <fieldset{% if outerClass is not null %} class="{{ outerClass }}"{% endif %}{% if condition is not null %} data-formatic-display-condition="{{ condition }}"{% endif %} id="{{ id }}">
             <legend class="{{ style.labelClass() }}">{{ field.label }}</legend>
     {% else %}
-        <div{% if outerClass is not null %} class="{{ outerClass }}"{% endif %}>
+        <div{% if outerClass is not null %} class="{{ outerClass }}"{% endif %}{% if condition is not null %} data-formatic-display-condition="{{ condition }}"{% endif %}>
             {% if not singleCheckbox %}
                 <label class="{{ style.labelClass() }}" for="{{ id }}">{{ field.label }}</label>
             {% endif %}
