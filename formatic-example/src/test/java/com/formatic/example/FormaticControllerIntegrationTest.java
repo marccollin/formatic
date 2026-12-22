@@ -173,6 +173,38 @@ class FormaticControllerIntegrationTest {
                 .andExpect(content().string(not(containsString("select[data-formatic-depends-on]"))));
     }
 
+    @ParameterizedTest
+    @CsvSource({"BOOTSTRAP,VERTICAL", "BOOTSTRAP,HORIZONTAL", "BULMA,VERTICAL", "BULMA,HORIZONTAL",
+            "TAILWIND,VERTICAL", "TAILWIND,HORIZONTAL"})
+    void starterTemplatesRenderDisplayConditions(String cssLibrary, String layout) throws Exception {
+        var payment = new FormFieldMetadata("paymentMethod", FormFieldType.RADIO, "Payment", 1);
+        payment.setOptions(List.of(new SelectRadioOption("visa", "Visa"), new SelectRadioOption("paypal", "Paypal")));
+        var holder = new FormFieldMetadata("cardHolder", FormFieldType.TEXT, "Card holder", 2);
+        holder.setDisplayCondition("paymentMethod=visa");
+        when(reflectionBuilder.buildMetadata(Editor.class)).thenReturn(List.of(payment, holder));
+
+        mockMvc.perform(get("/form")
+                        .param("class", Editor.class.getName())
+                        .param("cssLibrary", cssLibrary)
+                        .param("form", layout)
+                        .param("mode", "REFLECTION"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(matchesPattern(
+                        "(?s).*data-formatic-display-condition=\"paymentMethod=visa\".*name=\"cardHolder\".*")))
+                .andExpect(content().string(containsString("[data-formatic-display-condition]")));
+    }
+
+    @Test
+    void starterTemplatesOmitTheConditionScriptWithoutConditions() throws Exception {
+        mockMvc.perform(get("/form")
+                        .param("class", Editor.class.getName())
+                        .param("cssLibrary", "BOOTSTRAP")
+                        .param("mode", "REFLECTION"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("data-formatic-display-condition"))))
+                .andExpect(content().string(not(containsString("style=\"display: contents\""))));
+    }
+
     @Test
     void bulmaRendersVerticalFormWithBulmaStyles() throws Exception {
         mockMvc.perform(get("/form")

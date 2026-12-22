@@ -161,4 +161,23 @@ class RjsfFormExporterTest {
         field.setDataType(kind);
         return field;
     }
+
+    @Test
+    void conditionalFieldsUseSchemaBranchesAndKeepTheirOrder() {
+        var payment = field("payment", FormFieldType.RADIO, FormDataType.STRING);
+        payment.setOptions(List.of(new SelectRadioOption("visa", "Visa"), new SelectRadioOption("cash", "Cash")));
+        var holder = field("cardHolder", FormFieldType.TEXT, FormDataType.STRING);
+        holder.setRequired(true);
+        holder.setDisplayCondition("payment=visa");
+        var number = field("cardNumber", FormFieldType.TEXT, FormDataType.STRING);
+        number.setDisplayCondition("payment=visa");
+        var note = field("note", FormFieldType.TEXTAREA, FormDataType.STRING);
+
+        var result = exporter.export(new FormDefinition(null, List.of(payment, holder, number, note)));
+        assertThat(result.uiSchema().get("ui:order").toString()).isEqualTo("[\"payment\",\"cardHolder\",\"cardNumber\",\"note\"]");
+        assertThat(result.uiSchema().at("/cardHolder/ui:widget").asText()).isEqualTo("text");
+        assertThat(result.schema().at("/properties").has("cardHolder")).isFalse();
+        assertThat(result.schema().at("/allOf/0/then/properties").has("cardHolder")).isTrue();
+        assertThat(result.schema().at("/allOf/0/then/required/0").asText()).isEqualTo("cardHolder");
+    }
 }

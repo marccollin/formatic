@@ -36,6 +36,9 @@ public final class DefaultJsonFormExporter {
             if (field.getType() == FormFieldType.TEXTAREA && field.getRows() > 0) {
                 control.put("rows", field.getRows());
             }
+            if (DisplayConditionSchemas.conditional(field)) {
+                control.set("displayCondition", DisplayConditionSchemas.uiCondition(field));
+            }
         }
         return new JsonFormDefinition(schema, ui);
     }
@@ -83,8 +86,8 @@ public final class DefaultJsonFormExporter {
     }
 
     private void validatePresentation(FormFieldMetadata field) {
-        if (hasText(field.getGroup()) || hasText(field.getDisplayCondition())) {
-            throw error(field, "group/displayCondition presentation is unsupported");
+        if (hasText(field.getGroup())) {
+            throw error(field, "group presentation is unsupported");
         }
         if (field.getOptions() != null) {
             for (var option : field.getOptions()) {

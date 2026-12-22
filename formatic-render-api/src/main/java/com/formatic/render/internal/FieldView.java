@@ -78,6 +78,11 @@ public record FieldView(RenderField field) {
         return !metadata().isMultiple() && (!metadata().isRequired() || dependsOn() != null);
     }
 
+    /** The field's display condition expression, or {@code null} when it is always shown. */
+    public String displayCondition() {
+        return nonEmpty(metadata().getDisplayCondition());
+    }
+
     public boolean needsMarker() {
         if (metadata().isDisabled()) return false;
         if (type() == FormFieldType.CHECKBOX && !metadata().isMultiple()) return true;

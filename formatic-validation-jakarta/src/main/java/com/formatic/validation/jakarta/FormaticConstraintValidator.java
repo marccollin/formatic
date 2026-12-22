@@ -46,6 +46,11 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
                     throw new ConstraintDeclarationException(exception.getMessage(), exception);
                 }
             }
+            try {
+                FormDisplayConditions.validate(bindings.stream().map(Binding::metadata).toList(), type.getName());
+            } catch (IllegalArgumentException exception) {
+                throw new ConstraintDeclarationException(exception.getMessage(), exception);
+            }
             return List.copyOf(bindings);
         }
     };
@@ -157,6 +162,12 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
                                 + ": temporal control requires " + temporalType.getSimpleName() + " or CharSequence");
                     }
                     metadata.setName(prefix + metadata.getName());
+                    try {
+                        metadata.setDisplayCondition(FormDisplayConditions.resolve(field, prefix,
+                                prefix + field.getName()));
+                    } catch (IllegalArgumentException exception) {
+                        throw new ConstraintDeclarationException(exception.getMessage(), exception);
+                    }
                     bindings.add(new Binding(metadata, List.copyOf(path)));
                 }
             }

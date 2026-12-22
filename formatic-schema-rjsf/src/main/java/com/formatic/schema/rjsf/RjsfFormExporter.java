@@ -27,6 +27,8 @@ public final class RjsfFormExporter {
                 if (segment.startsWith("ui:")) {
                     throw error(field, "binding path conflicts with reserved RJSF ui: keys");
                 }
+                //A conditional field stays listed: RJSF skips ui:order entries that are absent
+                //from the resolved schema, so it keeps its place while its if/then branch applies.
                 addOrder(parent, segment);
                 JsonNode existing = parent.get(segment);
                 parent = existing == null ? parent.putObject(segment) : (ObjectNode) existing;
@@ -109,9 +111,6 @@ public final class RjsfFormExporter {
     private void validatePresentation(FormFieldMetadata field) {
         if (hasText(field.getGroup())) {
             throw error(field, "group layout is unsupported");
-        }
-        if (hasText(field.getDisplayCondition())) {
-            throw error(field, "displayCondition is unsupported");
         }
         if (field.getOptions() != null) {
             for (var option : field.getOptions()) {

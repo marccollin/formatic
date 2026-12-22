@@ -19,7 +19,9 @@
     <form class="row g-3" method="post" th:object="${formData}"
           th:attr="enctype=${fields.?[type.name() == 'FILE'].isEmpty() ? null : 'multipart/form-data'}">
 
-        <div th:each="field : ${fields}" th:remove="tag">
+        <div th:each="field : ${fields}" th:remove="${#strings.isEmpty(field.displayCondition) ? 'tag' : 'none'}"
+             th:data-formatic-display-condition="${#strings.isEmpty(field.displayCondition) ? null : field.displayCondition}"
+             th:style="${#strings.isEmpty(field.displayCondition) ? null : 'display: contents'}">
 
             <div th:remove="tag" th:switch="${field.type.name()}">
 
@@ -51,6 +53,9 @@
         </div>
         <th:block th:with="dependentSelectScript=${T(com.formatic.render.internal.FormView).dependentSelectScript(fields)}">
             <script th:if="${dependentSelectScript != null}" th:utext="${dependentSelectScript}"></script>
+        </th:block>
+        <th:block th:with="displayConditionScript=${T(com.formatic.render.internal.FormView).displayConditionScript(fields)}">
+            <script th:if="${displayConditionScript != null}" th:utext="${displayConditionScript}"></script>
         </th:block>
     </form>
 </div>

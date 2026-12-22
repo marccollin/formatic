@@ -1,13 +1,13 @@
 <th:block xmlns:th="http://www.thymeleaf.org" th:fragment="field(view, style)"
           th:with="field=${view.metadata()}, type=${view.type().name()}, group=${type == 'RADIO' or (type == 'CHECKBOX' and field.multiple)}, single=${type == 'CHECKBOX' and !group}">
-    <input th:if="${type == 'HIDDEN'}" type="hidden" th:id="${field.id}" th:name="${field.name}" th:value="${view.value()}" th:disabled="${field.disabled}">
-    <div th:if="${type == 'LABEL'}" th:class="${style.labelWrapper(field.outerCssClass)}" th:id="${field.id}" th:text="${field.label}"></div>
+    <input th:if="${type == 'HIDDEN'}" th:data-formatic-display-condition="${view.displayCondition()}" type="hidden" th:id="${field.id}" th:name="${field.name}" th:value="${view.value()}" th:disabled="${field.disabled}">
+    <div th:if="${type == 'LABEL'}" th:data-formatic-display-condition="${view.displayCondition()}" th:class="${style.labelWrapper(field.outerCssClass)}" th:id="${field.id}" th:text="${field.label}"></div>
     <th:block th:if="${type != 'HIDDEN' and type != 'LABEL'}">
-        <fieldset th:if="${group}" th:id="${field.id}" th:class="${style.fieldWrapper(field.outerCssClass)}">
+        <fieldset th:if="${group}" th:data-formatic-display-condition="${view.displayCondition()}" th:id="${field.id}" th:class="${style.fieldWrapper(field.outerCssClass)}">
             <legend th:class="${style.labelClass()}" th:text="${field.label}"></legend>
             <th:block th:insert="~{templates/formatic/standalone/field.html :: body(${view}, ${style}, ${group}, ${single})}"></th:block>
         </fieldset>
-        <div th:unless="${group}" th:class="${style.fieldWrapper(field.outerCssClass)}">
+        <div th:unless="${group}" th:data-formatic-display-condition="${view.displayCondition()}" th:class="${style.fieldWrapper(field.outerCssClass)}">
             <label th:unless="${single}" th:class="${style.labelClass()}" th:for="${field.id}" th:text="${field.label}"></label>
             <th:block th:insert="~{templates/formatic/standalone/field.html :: body(${view}, ${style}, ${group}, ${single})}"></th:block>
         </div>

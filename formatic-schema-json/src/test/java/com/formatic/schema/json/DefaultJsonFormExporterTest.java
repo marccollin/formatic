@@ -137,4 +137,22 @@ class DefaultJsonFormExporterTest {
         field.setDataType(kind);
         return field;
     }
+
+    @Test
+    void exportsDisplayConditionsAsStructuredUiMetadata() {
+        var payment = field("payment", FormFieldType.RADIO, FormDataType.STRING);
+        payment.setOptions(List.of(new com.formatic.core.form.SelectRadioOption("visa", "Visa"),
+                new com.formatic.core.form.SelectRadioOption("cash", "Cash")));
+        var holder = field("cardHolder", FormFieldType.TEXT, FormDataType.STRING);
+        holder.setDisplayCondition("payment = visa, cash");
+        var note = field("note", FormFieldType.TEXT, FormDataType.STRING);
+        note.setDisplayCondition("!cardHolder");
+
+        var ui = exporter.export(new FormDefinition(null, List.of(payment, holder, note))).ui();
+        assertThat(ui.at("/fields/0").has("displayCondition")).isFalse();
+        assertThat(ui.at("/fields/1/displayCondition").toString())
+                .isEqualTo("{\"path\":\"payment\",\"operator\":\"in\",\"values\":[\"visa\",\"cash\"]}");
+        assertThat(ui.at("/fields/2/displayCondition").toString())
+                .isEqualTo("{\"path\":\"cardHolder\",\"operator\":\"absent\"}");
+    }
 }

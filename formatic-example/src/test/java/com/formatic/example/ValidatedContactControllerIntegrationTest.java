@@ -1,5 +1,6 @@
 package com.formatic.example;
 
+import com.formatic.core.annotation.handler.CheckBoxHandler;
 import com.formatic.core.annotation.handler.EmailInputHandler;
 import com.formatic.core.annotation.handler.PhoneInputHandler;
 import com.formatic.core.annotation.handler.TextInputHandler;
@@ -89,6 +90,33 @@ class ValidatedContactControllerIntegrationTest {
                 .andExpect(jsonPath("$.errors").isEmpty());
     }
 
+    @Test
+    void conditionalFieldIsRenderedWithItsConditionAndValidatedOnlyWhenShown() throws Exception {
+        mvc.perform(get("/validated-contact"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("data-formatic-display-condition=\"callBack\"")))
+                .andExpect(content().string(containsString("[data-formatic-display-condition]")));
+        // Hidden (callBack unchecked): the required "best time" field is not checked.
+        mvc.perform(post("/api/validated-contact").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Alice","email":"alice@example.com","callBack":false}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accepted").value(true));
+        // Shown (callBack checked): it is required and its length is checked.
+        mvc.perform(post("/api/validated-contact").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Alice","email":"alice@example.com","callBack":true}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[?(@.field == 'callBackTime')].message")
+                        .value(org.hamcrest.Matchers.contains("A value is required.")));
+        mvc.perform(post("/validated-contact").param("name", "Alice").param("email", "alice@example.com")
+                        .param("callBack", "true").param("callBackTime", "After 5 pm"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Contact received (not saved).")));
+    }
+
     @Configuration(proxyBeanMethods = false)
     @EnableAutoConfiguration(exclude = FormaticSpringAutoConfiguration.class)
     @EnableConfigurationProperties(FormaticProperties.class)
@@ -97,7 +125,7 @@ class ValidatedContactControllerIntegrationTest {
         @Bean
         ReflectionFormFieldMetadataBuilder metadataBuilder() {
             return new ReflectionFormFieldMetadataBuilder(
-                    List.of(new TextInputHandler(), new EmailInputHandler(), new PhoneInputHandler()),
+                    List.of(new TextInputHandler(), new EmailInputHandler(), new PhoneInputHandler(), new CheckBoxHandler(null)),
                     FieldIdStyle.SNAKE_CASE);
         }
     }

@@ -150,8 +150,10 @@ or empty provider results fail. The exporter never invokes providers. Static
 empty choices without a provider currently mean no choice constraint.
 
 HTML-only and UI presentation properties are not part of this data-only output.
-For example, groups, disabled state, placeholders, and display conditions are
-not translated by the JSON Schema exporter. The future UI adapter must handle
+For example, groups, disabled state, and placeholders are not translated by the
+JSON Schema exporter. Display conditions are the exception, because they change
+which properties exist and are required; see
+[Display conditions](#display-conditions). The future UI adapter must handle
 or reject them explicitly before claiming to export a complete frontend form.
 This distinction means data schema export alone is not a frontend UI definition.
 
@@ -228,7 +230,45 @@ For this initial contract, a required leaf also requires each ancestor object.
 An optional leaf alone does not require its ancestors. This is an explicit
 JSON export rule, not a change to existing Spring nested binding or validation.
 Optional parent objects with conditionally required children need richer
-metadata and are deferred.
+metadata and are deferred. A conditionally displayed leaf never requires its
+ancestors.
+
+### Display conditions
+
+A field with a `displayCondition` is not declared in its object's `properties`.
+It is declared, and required if it is required, in a conditional branch of that
+object:
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "payment": {"type": "string", "oneOf": [{"const": "visa"}, {"const": "cash"}]}
+  },
+  "allOf": [{
+    "if": {"properties": {"payment": {"enum": ["visa"]}}, "required": ["payment"]},
+    "then": {"properties": {"cardHolder": {"type": "string"}}, "required": ["cardHolder"]}
+  }]
+}
+```
+
+The `if` schema follows the HTML renderers and server validation, comparing the
+values a browser would submit:
+
+| Condition | `if` on the controlling property `c` |
+|---|---|
+| `c` | present and: `const: true` (boolean), `minLength: 1` (string), `minItems: 1` (array), any number |
+| `!c` | `not` of the above |
+| `c=a,b` | present and `enum: [a, b]`, or `contains: {enum: [a, b]}` for arrays; numbers are compared as numbers, a boolean only matches `true` |
+| `c!=a,b` | `not` of the above, so an absent value matches |
+
+A chain (`cardNumber` shown while `cardHolder` has a value, itself shown only
+for `payment=visa`) becomes the `allOf` of its conditions, so a value left in a
+hidden field never shows its dependents. The controlling field must belong to
+the same object as the conditional field, which `@NestedForm` guarantees; other
+metadata, a number condition on a non-numeric value, or an invalid condition
+fails export. Values present for a hidden field are not rejected, since the
+server ignores them.
 
 ### Constraints, defaults, and choices
 
@@ -366,12 +406,19 @@ Version 1 rules:
 - Types, required rules, bounds, choices/labels, and defaults remain in
   `schema`. Choices use `oneOf` on the property or array items. UI does not
   duplicate these validation rules.
+- `displayCondition` is present only for conditional fields, as structured data
+  rather than an expression: `{"path": "payment", "operator": "in", "values":
+  ["visa"]}`. `operator` is `present`, `absent`, `in`, or `notIn`; `values` is
+  present for `in`/`notIn` and holds the submitted string values. `path` is the
+  controlling field's binding path. Show the field while the condition matches
+  and the controlling field is itself shown; the schema's conditional branches
+  give the same result for validation.
 
 Consumers must preserve JSON value types and local date/time strings. A framework
 adapter unable to preserve a widget's semantics should report an unsupported
 feature, not silently substitute a different value type or convert to UTC.
 Choice widgets require prepared choices; single checkboxes require booleans.
-Range widgets require explicit bounds. Groups, display conditions, option
+Range widgets require explicit bounds. Groups, option
 groups/disabled/selected flags, cols/wrap, labels as standalone controls, and
 files are not supported in version 1 and fail export. Existing HTML-only
 properties are deliberately excluded.
@@ -424,8 +471,26 @@ subsequent exports.
 
 Widget names and type compatibility were checked against the
 [RJSF 5.24.13 widget map](https://github.com/rjsf-team/react-jsonschema-form/blob/v5.24.13/packages/utils/src/getWidget.tsx).
-An executable frontend demonstration and browser validation remain subsequent
-steps. Clients must use a Draft 2020-12-capable validator with format assertions.
+Clients must use a Draft 2020-12-capable validator with format assertions, for
+example `customizeValidator({ AjvClass: Ajv2020 })` from `@rjsf/validator-ajv8`
+with `Ajv2020` from `ajv/dist/2020`.
+
+Display conditions were checked in a browser with RJSF 5.24.13, React 18, and
+that validator: conditional fields appear, disappear, keep their order, and are
+required only while shown, including chains and nested objects. Two client
+settings matter:
+
+- By default RJSF pre-fills a radio or select whose choices use `oneOf`/`const`
+  with its first choice, which can show conditional fields before the user has
+  chosen. Pass `experimental_defaultFormStateBehavior={{ constAsDefaults: "never" }}`
+  to the `Form` to start empty, as the HTML renderers do.
+- RJSF keeps the values of fields that become hidden in `formData`. The server
+  ignores them; use `omitExtraData` and `liveOmit` to drop them on the client.
+
+```jsx
+<Form schema={schema} uiSchema={uiSchema} validator={customizeValidator({ AjvClass: Ajv2020 })}
+      experimental_defaultFormStateBehavior={{ constAsDefaults: "never" }} />
+```
 
 ### Mapping and limitations
 
@@ -471,8 +536,12 @@ unsupported by the data exporter.
 The first occurrence of each nested path determines its object's position;
 children retain their prepared relative order. Names starting with `ui:` are
 rejected at any nesting level because they conflict with RJSF presentation keys.
-Groups, display conditions, option groups, disabled options, and selected option
-flags are rejected. Supply explicit typed/legacy defaults rather than selected
+Display conditions are supported through the data schema: RJSF renders a
+property declared in an `if`/`then` branch only while the branch applies, and
+requires it only then. A conditional field keeps its name and position in
+`ui:order`; RJSF skips order entries absent from the resolved schema. Its other
+`ui:` options stay at its path. Groups, option groups, disabled options,
+and selected option flags are rejected. Supply explicit typed/legacy defaults rather than selected
 flags. `cols` and `wrap` are not supported; textarea rows are supported. HTML-only
 CSS and raw attributes remain intentionally excluded.
 
@@ -480,8 +549,8 @@ CSS classes, outer CSS classes, raw HTML attributes, and preformatted HTML
 attribute strings are HTML-only and are deliberately not exported. This
 exclusion is not a validation failure. A frontend library chooses its own theme.
 
-`LABEL`, groups, option groups, disabled individual options, and display
-conditions need explicit frontend presentation support. Until supported, report
+`LABEL`, groups, option groups, and disabled individual options need explicit
+frontend presentation support. Until supported, report
 them as unsupported rather than silently producing a different interface.
 Do not execute `displayCondition` strings as JavaScript or inject raw HTML.
 Arbitrary `extraProperties` are not automatically exposed in JSON.

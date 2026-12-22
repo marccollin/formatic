@@ -31,4 +31,7 @@
     @if(FormView.dependentSelectScript(form) != null)
         <script>$unsafe{FormView.dependentSelectScript(form)}</script>
     @endif
+    @if(FormView.displayConditionScript(form) != null)
+        <script>$unsafe{FormView.displayConditionScript(form)}</script>
+    @endif
 </form>

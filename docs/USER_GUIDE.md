@@ -801,6 +801,76 @@ only an option does not guarantee that its existing value will be retained when
 other choices are submitted. Disabled state is a UI feature, not authorization:
 the consuming application must enforce allowed updates on the server.
 
+### Conditional display
+
+Every input annotation has a `displayCondition` attribute. The field is shown
+only while another field of the same form matches the condition:
+
+```java
+@CheckboxInput(label = "Call me back")
+private boolean callBack;
+
+@TextInput(label = "Best time to call", required = true, displayCondition = "callBack")
+private String callBackTime;
+
+@RadioInput(options = {"visa:Visa", "paypal:Paypal"})
+private String paymentMethod;
+
+@TextInput(label = "Card holder", displayCondition = "paymentMethod=visa")
+private String cardHolder;
+```
+
+| Condition | Shown while |
+|---|---|
+| `field` | `field` has a value: a checked checkbox, a selected option, non-empty text |
+| `!field` | `field` has no value |
+| `field=a,b` | one of `field`'s values is `a` or `b` |
+| `field!=a,b` | none of `field`'s values is `a` or `b` |
+
+Values are compared with what the browser submits: a checked single checkbox
+submits `true`, an unchecked one nothing, an enum its name. `field` is the
+controlling field's submitted name (its Java field name unless `name` is set).
+In a `@NestedForm`, it refers to a field of the same nested DTO; the nested
+prefix is added automatically (`billing.cardHolder` depends on
+`billing.paymentMethod`).
+
+In the browser, a small dependency-free script, written inline in the form only
+when a field has a condition, re-evaluates the conditions whenever a value
+changes:
+
+- a hidden field's wrapper is hidden and its controls are disabled, so they are
+  not submitted and `required` or other HTML constraints do not block the form;
+- when the field is shown again, the controls it disabled are re-enabled (a field
+  declared with `disabled = true` stays disabled);
+- conditions can be chained: a field whose controlling field is hidden is hidden
+  too.
+- it works with [dependent selects](#dependent-selects-master-detail): a hidden
+  detail select stays disabled when its master changes, and a hidden master
+  counts as empty, so its detail is cleared and disabled until the master is
+  shown again. When using a static copy of the scripts, load
+  `formatic-dependent-select.js` before `formatic-display-condition.js`.
+
+The bundled Thymeleaf starter templates (Bootstrap, Bulma, Tailwind; vertical
+and horizontal), the standalone Thymeleaf, JTE, and Pebble renderers, and the
+hybrid page support it. The starter wraps a conditional field in an element with
+`display: contents`, so grid and column layouts are unchanged.
+
+On the server, `@FormaticValidated` applies the same rule: a hidden field is not
+validated at all, so a `required` field is only required while it is shown.
+
+Conditions are checked when metadata is built. A malformed expression, an
+unknown field, a self reference, a cycle, or a condition on a file, password, or
+label field throws `ConstraintValidationException` (a compile error with the
+annotation processor). With a strict Content Security Policy that forbids inline
+scripts, override the form template and serve
+`com/formatic/render/internal/formatic-display-condition.js` (in
+`formatic-render-api`) as a static file instead. The JSON Schema, neutral UI, and
+RJSF exporters translate display conditions; see
+[JSON support](JSON_SUPPORT.md#display-conditions).
+
+Hiding a field is a usability aid, not authorization: a client can still submit
+a value for a hidden field, so check sensitive combinations in the application.
+
 ### Nested DTOs
 
 Mark a single nested DTO field with `@NestedForm`. Its annotated fields are
@@ -1457,8 +1527,7 @@ must change per request.
 This provider mechanism supplies options when Formatic builds field metadata.
 For selects whose choices depend on another select, see
 [Dependent selects (master-detail)](#dependent-selects-master-detail). For
-conditional field visibility, use application JavaScript/HTMX or a custom
-Thymeleaf template.
+conditional field visibility, see [Conditional display](#conditional-display).
 
 ### Dependent selects (master-detail)
 

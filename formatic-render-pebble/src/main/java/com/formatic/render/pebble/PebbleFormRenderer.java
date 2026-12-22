@@ -50,6 +50,7 @@ public final class PebbleFormRenderer implements FormRenderer {
                     "style", style,
                     "multipart", FormView.multipart(form),
                     "dependentSelectScript", Objects.requireNonNullElse(FormView.dependentSelectScript(form), ""),
+                    "displayConditionScript", Objects.requireNonNullElse(FormView.displayConditionScript(form), ""),
                     "fields", form.fields().stream().map(FieldView::new).toList()));
         } catch (IOException e) {
             throw new UncheckedIOException("Could not render the Pebble form", e);

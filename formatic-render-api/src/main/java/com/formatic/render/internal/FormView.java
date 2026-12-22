@@ -15,6 +15,7 @@ import java.util.Collection;
 /** Shared form-level rules for the bundled renderers. */
 public final class FormView {
     private static final String DEPENDENT_SELECT_SCRIPT = loadScript("formatic-dependent-select.js");
+    private static final String DISPLAY_CONDITION_SCRIPT = loadScript("formatic-display-condition.js");
 
     private FormView() {
     }
@@ -34,7 +35,22 @@ public final class FormView {
         return dependent ? DEPENDENT_SELECT_SCRIPT : null;
     }
 
-    private static String loadScript(String name) {
+    /**
+     * The inline script that shows and hides conditional fields, or {@code null} when no
+     * field of the form declares a display condition.
+     */
+    public static String displayConditionScript(FormRenderModel form) {
+        return displayConditionScript(form.fields().stream().map(RenderField::metadata).toList());
+    }
+
+    /** Same as {@link #displayConditionScript(FormRenderModel)} for a list of field metadata. */
+    public static String displayConditionScript(Collection<FormFieldMetadata> fields) {
+        boolean conditional = fields.stream().anyMatch(field ->
+                field.getDisplayCondition() != null && !field.getDisplayCondition().isEmpty());
+        return conditional ? DISPLAY_CONDITION_SCRIPT : null;
+    }
+
+    static String loadScript(String name) {
         try (InputStream in = FormView.class.getResourceAsStream(name)) {
             if (in == null) {
                 throw new IllegalStateException("Missing Formatic resource " + name);
