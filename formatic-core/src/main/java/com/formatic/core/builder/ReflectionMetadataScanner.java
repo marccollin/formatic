@@ -54,6 +54,9 @@ final class ReflectionMetadataScanner {
                 if (metadata != null) {
                     FormDataTypes.infer(metadata, field.getGenericType());
                     metadata.setName(prefix + metadata.getName());
+                    if (metadata.getDependsOn() != null) {
+                        metadata.setDependsOn(prefix + metadata.getDependsOn());
+                    }
                     FormConstraintValidator.validate(metadata, root + "." + prefix + field.getName());
                     local.add(metadata);
                 }

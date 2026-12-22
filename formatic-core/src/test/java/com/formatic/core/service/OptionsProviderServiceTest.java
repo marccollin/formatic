@@ -310,4 +310,17 @@ class OptionsProviderServiceTest {
         assertEquals("123", result.get(3).getValue());
         assertEquals("123", result.get(3).getLabel());
     }
+
+    @Test
+    void loadOptions_WithMapItems_KeepsParentForDependentSelects() {
+        when(registry.getProvider("cities")).thenReturn(Optional.of(optionsProvider));
+        when(optionsProvider.getOptions()).thenReturn(List.of(
+                Map.of("value", "MTL", "label", "Montreal", "parent", "QC"),
+                Map.of("value", "X", "label", "No parent")));
+
+        List<SelectRadioOption> result = service.loadOptions("cities");
+
+        assertEquals("QC", result.get(0).getParent());
+        assertNull(result.get(1).getParent());
+    }
 }

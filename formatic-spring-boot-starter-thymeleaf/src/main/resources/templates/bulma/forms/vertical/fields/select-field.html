@@ -19,12 +19,14 @@
                         th:class="${field.cssClass}"
                         th:id="${field.id}"
                         th:field="*{__${field.name}__}"
+                        th:data-formatic-depends-on="${field.dependsOn}"
                         th:multiple="${field.multiple}"
                         th:disabled="${field.disabled}"
                         th:required="${field.required}">
-                <option th:unless="${field.required}" value="">Sélectionnez...</option>
+                <option th:if="${!field.required or (field.dependsOn != null and !field.multiple)}" value="">Sélectionnez...</option>
                 <option th:disabled="${option.disabled}"
                         th:each="option : ${field.options}"
+                        th:data-formatic-parent="${field.dependsOn != null ? option.parent : null}"
                         th:text="${option.label}"
                         th:value="${option.value}"></option>
                 </select>
