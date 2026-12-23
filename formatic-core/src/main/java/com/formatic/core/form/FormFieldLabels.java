@@ -2,10 +2,8 @@ package com.formatic.core.form;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.MissingResourceException;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.ResourceBundle;
 import java.util.function.BiFunction;
 
 /** Resolves explicitly marked labels without modifying cached metadata. */
@@ -45,14 +43,6 @@ public final class FormFieldLabels {
 
     /** Resolve labels from the application's standard Java resource bundle. */
     public static List<FormFieldMetadata> resolveBundle(List<FormFieldMetadata> fields, Locale locale, String baseName) {
-        Objects.requireNonNull(baseName, "baseName");
-        return resolve(fields, locale, (key, requestedLocale) -> {
-            try {
-                return Optional.of(ResourceBundle.getBundle(baseName, requestedLocale,
-                        ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_DEFAULT)).getString(key));
-            } catch (MissingResourceException e) {
-                return Optional.empty();
-            }
-        });
+        return resolve(fields, locale, FormMessages.bundle(baseName));
     }
 }

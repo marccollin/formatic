@@ -6,6 +6,7 @@ import com.formatic.core.form.FormFieldType;
 import com.formatic.core.form.SelectRadioOption;
 import com.formatic.render.FormLayout;
 import com.formatic.render.FormRenderModel;
+import com.formatic.render.FormTexts;
 import com.formatic.render.FormTheme;
 import com.formatic.render.RenderField;
 import org.junit.jupiter.api.Test;
@@ -187,5 +188,22 @@ class ThymeleafFormRendererTest {
         assertThat(renderer.render(new FormRenderModel(null, "", List.of(new RenderField(hasCompany),
                 new RenderField(company), new RenderField(payment), new RenderField(token)))))
                 .doesNotContain("data-formatic-display-condition", "<script");
+    }
+
+    @Test
+    void rendersLocalizedTemplateTextsAndEnglishDefaults() {
+        var renderer = new ThymeleafFormRenderer(PREFIX + "form.html");
+        var choice = new FormFieldMetadata("choice", FormFieldType.SELECT, "Choice", 1);
+        choice.setOptions(List.of(new SelectRadioOption("a", "A")));
+
+        String localized = renderer.render(new FormRenderModel(null, "", List.of(new RenderField(choice)),
+                List.of(), null, Map.of(), new FormTexts("Envoyer <b>", "Choisir…")));
+        assertThat(localized).containsPattern("type=\"submit\"[^>]*>Envoyer &lt;b&gt;</button>")
+                .contains("<option value=\"\">Choisir…</option>")
+                .doesNotContain("Submit", "Select…");
+
+        String defaults = renderer.render(new FormRenderModel(null, "", List.of(new RenderField(choice))));
+        assertThat(defaults).containsPattern("type=\"submit\"[^>]*>Submit</button>")
+                .contains("<option value=\"\">Select…</option>");
     }
 }

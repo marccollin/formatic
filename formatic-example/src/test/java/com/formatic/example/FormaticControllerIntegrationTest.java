@@ -137,6 +137,48 @@ class FormaticControllerIntegrationTest {
     @ParameterizedTest
     @CsvSource({"BOOTSTRAP,VERTICAL", "BOOTSTRAP,HORIZONTAL", "BULMA,VERTICAL", "BULMA,HORIZONTAL",
             "TAILWIND,VERTICAL", "TAILWIND,HORIZONTAL"})
+    void starterTemplatesLocalizeTheirOwnTexts(String cssLibrary, String layout) throws Exception {
+        var province = new FormFieldMetadata("provinceState", FormFieldType.SELECT, "Province", 1);
+        province.setOptions(List.of(new SelectRadioOption("QC", "Quebec")));
+        when(reflectionBuilder.buildMetadata(Editor.class)).thenReturn(List.of(province));
+
+        mockMvc.perform(get("/form").locale(Locale.FRENCH)
+                        .param("class", Editor.class.getName())
+                        .param("cssLibrary", cssLibrary)
+                        .param("form", layout)
+                        .param("mode", "REFLECTION"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<html lang=\"fr\">")))
+                .andExpect(content().string(containsString("<title>Editor</title>")))
+                .andExpect(content().string(matchesPattern("(?s).*type=\"submit\"[^>]*>Envoyer</button>.*")))
+                .andExpect(content().string(containsString("<option value=\"\">Sélectionnez…</option>")))
+                .andExpect(content().string(not(containsString(">Submit<"))));
+
+        mockMvc.perform(get("/form").locale(Locale.ENGLISH)
+                        .param("class", Editor.class.getName())
+                        .param("cssLibrary", cssLibrary)
+                        .param("form", layout)
+                        .param("mode", "REFLECTION"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<html lang=\"en\">")))
+                .andExpect(content().string(matchesPattern("(?s).*type=\"submit\"[^>]*>Submit</button>.*")))
+                .andExpect(content().string(containsString("<option value=\"\">Select…</option>")));
+    }
+
+    @Test
+    void hybridPageShowsTheFormNameAndLocalizedSubmit() throws Exception {
+        mockMvc.perform(get("/formhybrid/1").locale(Locale.FRENCH)
+                        .param("class", Editor.class.getName()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("<title>Editor</title>")))
+                .andExpect(content().string(containsString("<h2>Editor</h2>")))
+                .andExpect(content().string(not(containsString("Editeur"))))
+                .andExpect(content().string(matchesPattern("(?s).*type=\"submit\"[^>]*>Envoyer</button>.*")));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"BOOTSTRAP,VERTICAL", "BOOTSTRAP,HORIZONTAL", "BULMA,VERTICAL", "BULMA,HORIZONTAL",
+            "TAILWIND,VERTICAL", "TAILWIND,HORIZONTAL"})
     void starterTemplatesRenderDependentSelects(String cssLibrary, String layout) throws Exception {
         var province = new FormFieldMetadata("provinceState", FormFieldType.SELECT, "Province", 1);
         province.setOptions(List.of(new SelectRadioOption("QC", "Quebec"), new SelectRadioOption("ON", "Ontario")));

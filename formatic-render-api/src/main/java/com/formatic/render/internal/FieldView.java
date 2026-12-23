@@ -3,12 +3,21 @@ package com.formatic.render.internal;
 import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FormFieldType;
 import com.formatic.core.form.SelectRadioOption;
+import com.formatic.render.FormTexts;
 import com.formatic.render.RenderField;
 
 import java.util.List;
 
 /** Shared presentation rules for the bundled renderers, not part of the public rendering contract. */
-public record FieldView(RenderField field) {
+public record FieldView(RenderField field, FormTexts texts) {
+    public FieldView {
+        texts = texts == null ? FormTexts.DEFAULT : texts;
+    }
+
+    public FieldView(RenderField field) {
+        this(field, FormTexts.DEFAULT);
+    }
+
     public FormFieldMetadata metadata() {
         return field.metadata();
     }

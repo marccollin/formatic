@@ -22,7 +22,7 @@
     {% for view in fields %}
         {% include "formatic/pebble/field.peb" %}
     {% endfor %}
-    <div class="{{ style.submitWrapper() }}"><button class="{{ style.submitClass() }}" type="submit">Submit</button></div>
+    <div class="{{ style.submitWrapper() }}"><button class="{{ style.submitClass() }}" type="submit">{{ form.texts().submit() }}</button></div>
     {% if grid is not null %}</div>{% endif %}
     {% if dependentSelectScript is not empty %}<script>{{ dependentSelectScript | raw }}</script>{% endif %}
     {% if displayConditionScript is not empty %}<script>{{ displayConditionScript | raw }}</script>{% endif %}

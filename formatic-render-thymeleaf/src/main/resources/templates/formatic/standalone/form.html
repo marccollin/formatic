@@ -8,7 +8,7 @@
     <input th:each="hidden : ${form.hiddenFields()}" type="hidden" th:name="${hidden.key}" th:value="${hidden.value}">
     <div th:class="${style.fieldsGrid()}" th:remove="${style.fieldsGrid() == null ? 'tag' : 'none'}">
         <th:block th:each="view : ${fields}" th:insert="~{templates/formatic/standalone/field.html :: field(${view}, ${style})}"></th:block>
-        <div th:class="${style.submitWrapper()}"><button th:class="${style.submitClass()}" type="submit">Submit</button></div>
+        <div th:class="${style.submitWrapper()}"><button th:class="${style.submitClass()}" type="submit" th:text="${form.texts().submit()}"></button></div>
     </div>
     <script th:if="${dependentSelectScript != null}" th:utext="${dependentSelectScript}"></script>
     <script th:if="${displayConditionScript != null}" th:utext="${displayConditionScript}"></script>

@@ -42,7 +42,7 @@
                         multiple="${field.isMultiple()}" required="${field.isRequired()}" disabled="${field.isDisabled()}"
                         aria-invalid="${view.invalid() ? "true" : null}" aria-describedby="${view.describedBy()}">
                     @if(view.emptyOption())
-                        <option value="">Select…</option>
+                        <option value="">${view.texts().emptyOption()}</option>
                     @endif
                     @for(var option : view.options())
                         <option value="${option.getValue()}" data-formatic-parent="${view.optionParent(option)}" selected="${view.selected(option)}"

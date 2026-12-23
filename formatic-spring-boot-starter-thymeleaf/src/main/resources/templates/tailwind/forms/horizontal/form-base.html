@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" th:lang="${#locale.toLanguageTag()}">
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>Formatic form</title>
+    <title th:text="${formName}">Form</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body class="bg-gray-50 py-8">
@@ -42,7 +42,7 @@
                      th:insert="~{tailwind/forms/vertical/fields/hidden-field :: hidden-field(${field})}"></div>
                 <div class="md:col-span-2">
                     <button class="w-full rounded-md bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                            type="submit">Submit</button>
+                            type="submit" th:text="${#messages.msgOrNull('formatic.submit') ?: 'Submit'}">Submit</button>
                 </div>
             </div>
             <th:block th:with="dependentSelectScript=${T(com.formatic.render.internal.FormView).dependentSelectScript(fields)}">

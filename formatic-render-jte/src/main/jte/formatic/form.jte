@@ -24,9 +24,9 @@
     @endfor
     @template.formatic.wrap(css = style.fieldsGrid(), content = @`
         @for(var field : form.fields())
-            @template.formatic.field(new FieldView(field), style)
+            @template.formatic.field(new FieldView(field, form.texts()), style)
         @endfor
-        <div class="${style.submitWrapper()}"><button class="${style.submitClass()}" type="submit">Submit</button></div>
+        <div class="${style.submitWrapper()}"><button class="${style.submitClass()}" type="submit">${form.texts().submit()}</button></div>
     `)
     @if(FormView.dependentSelectScript(form) != null)
         <script>$unsafe{FormView.dependentSelectScript(form)}</script>

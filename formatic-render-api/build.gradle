@@ -2,4 +2,8 @@ description = 'Formatic HTML Rendering API'
 
 dependencies {
     api project(':formatic-core')
+
+    testImplementation platform("org.mockito:mockito-bom:${mockitoBomVersion}")
+    testImplementation "org.assertj:assertj-core:${assertjVersion}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
