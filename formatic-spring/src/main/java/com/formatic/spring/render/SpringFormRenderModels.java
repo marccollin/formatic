@@ -33,7 +33,8 @@ public final class SpringFormRenderModels {
                     .map(error -> messages.getMessage(error, locale)).toList());
         }).toList();
         var globalErrors = binding.getGlobalErrors().stream().map(error -> messages.getMessage(error, locale)).toList();
-        return new FormRenderModel(title, action, renderedFields, globalErrors, successMessage, hiddenFields);
+        return new FormRenderModel(title, action, renderedFields, globalErrors, successMessage, hiddenFields,
+                SpringFormTexts.resolve(messages, locale));
     }
 
     private static List<String> values(FormFieldMetadata field, BindingResult binding, List<FieldError> errors) {

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" th:lang="${#locale.toLanguageTag()}">
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>Title</title>
+    <title th:text="${formName}">Form</title>
 
     <!-- Bootstrap CSS -->
     <link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
@@ -48,7 +48,7 @@
 
         <div class="form-group">
             <div class="col-sm-12">
-                <button class="btn btn-primary" type="submit">Submit</button>
+                <button class="btn btn-primary" type="submit" th:text="${#messages.msgOrNull('formatic.submit') ?: 'Submit'}">Submit</button>
             </div>
         </div>
         <th:block th:with="dependentSelectScript=${T(com.formatic.render.internal.FormView).dependentSelectScript(fields)}">

@@ -54,7 +54,7 @@ public final class ThymeleafFormRenderer implements FormRenderer {
         context.setVariable("multipart", FormView.multipart(form));
         context.setVariable("dependentSelectScript", FormView.dependentSelectScript(form));
         context.setVariable("displayConditionScript", FormView.displayConditionScript(form));
-        context.setVariable("fields", form.fields().stream().map(FieldView::new).toList());
+        context.setVariable("fields", form.fields().stream().map(field -> new FieldView(field, form.texts())).toList());
         return engine.process(templateName, context);
     }
 }

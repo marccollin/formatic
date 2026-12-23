@@ -60,7 +60,7 @@
                         {% if field.multiple %}multiple{% endif %}{% if field.required %} required{% endif %}{% if field.disabled %} disabled{% endif %}
                         {% if invalid %}aria-invalid="true"{% endif %}{% if describedBy is not null %} aria-describedby="{{ describedBy }}"{% endif %}>
                     {% if view.emptyOption() %}
-                        <option value="">Select…</option>
+                        <option value="">{{ view.texts().emptyOption() }}</option>
                     {% endif %}
                     {% for option in view.options() %}
                         {% set optionParent = view.optionParent(option) %}

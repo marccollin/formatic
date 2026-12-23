@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" th:lang="${#locale.toLanguageTag()}">
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>Formatic form</title>
+    <title th:text="${formName}">Form</title>
     <link href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css" rel="stylesheet">
 </head>
 <body>
@@ -38,7 +38,7 @@
             </div>
             <div class="field">
                 <div class="control">
-                    <button class="button is-primary" type="submit">Submit</button>
+                    <button class="button is-primary" type="submit" th:text="${#messages.msgOrNull('formatic.submit') ?: 'Submit'}">Submit</button>
                 </div>
             </div>
             <th:block th:with="dependentSelectScript=${T(com.formatic.render.internal.FormView).dependentSelectScript(fields)}">

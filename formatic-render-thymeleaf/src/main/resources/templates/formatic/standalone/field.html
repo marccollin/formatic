@@ -39,7 +39,7 @@
                 <select th:class="${view.controlClass(style)}" th:id="${field.id}" th:name="${field.name}"
                         th:multiple="${field.multiple}" th:required="${field.required}" th:disabled="${field.disabled}"
                         th:attr="aria-invalid=${invalid ? 'true' : null},aria-describedby=${described},data-formatic-depends-on=${view.dependsOn()}">
-                    <option th:if="${view.emptyOption()}" value="">Select…</option>
+                    <option th:if="${view.emptyOption()}" value="" th:text="${view.texts().emptyOption()}"></option>
                     <option th:each="option : ${view.options()}" th:value="${option.value}" th:selected="${view.selected(option)}"
                             th:attr="data-formatic-parent=${view.optionParent(option)}"
                             th:disabled="${option.disabled}" th:text="${option.label}"></option>

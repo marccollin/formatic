@@ -84,6 +84,7 @@ public class FormaticController {
         model.addAttribute("fields", SpringFormFieldLabels.resolve(formMetadata, messages, locale));
         model.addAttribute("formData", formClass.getDeclaredConstructor().newInstance());
         model.addAttribute("editorId", id);
+        model.addAttribute("formName", formClass.getSimpleName());
         return "bootstrap/forms/form-base-hybrid";
     }
 

@@ -84,6 +84,7 @@ class CustomerRenderControllerIntegrationTest {
         mvc.perform(get("/{engine}/customer", engine).locale(Locale.FRENCH))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(">Rue</")))
+                .andExpect(content().string(containsString(">Envoyer</button>")))
                 .andExpect(content().string(not(containsString("#{customer.street}"))));
         mvc.perform(post("/{engine}/customer", engine).locale(Locale.FRENCH)
                         .param("name", "Customer").param("address.street", ""))
@@ -92,7 +93,8 @@ class CustomerRenderControllerIntegrationTest {
                 .andExpect(content().string(containsString("Street is required.")));
         mvc.perform(get("/{engine}/customer", engine).locale(Locale.ENGLISH))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString(">Street</")));
+                .andExpect(content().string(containsString(">Street</")))
+                .andExpect(content().string(containsString(">Submit</button>")));
     }
 
     @ParameterizedTest

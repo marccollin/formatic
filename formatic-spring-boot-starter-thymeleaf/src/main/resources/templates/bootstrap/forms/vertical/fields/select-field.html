@@ -23,7 +23,7 @@
                     th:multiple="${field.multiple}"
                     th:disabled="${field.disabled}"
                     th:required="${field.required}">
-                <option th:if="${!field.required or (field.dependsOn != null and !field.multiple)}" value="">Sélectionnez...</option>
+                <option th:if="${!field.required or (field.dependsOn != null and !field.multiple)}" value="" th:text="${#messages.msgOrNull('formatic.select.empty') ?: 'Select…'}"></option>
                 <option th:disabled="${option.disabled}"
                         th:each="option : ${field.options}"
                         th:data-formatic-parent="${field.dependsOn != null ? option.parent : null}"

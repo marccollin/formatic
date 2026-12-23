@@ -1132,7 +1132,9 @@ Without Spring, localize before constructing `RenderField` instances:
 ```java
 var localized = FormFieldLabels.resolveBundle(metadata, locale, "messages");
 var fields = localized.stream().map(RenderField::new).toList();
-String html = renderer.render(new FormRenderModel("Contact", "/contact", fields));
+var texts = FormTexts.resolveBundle(locale, "messages");
+String html = renderer.render(new FormRenderModel("Contact", "/contact", fields,
+        List.of(), null, Map.of(), texts));
 ```
 
 `FormFieldLabels` is in `com.formatic.core.form`; its `resolve(...)` method also
@@ -1143,9 +1145,37 @@ capitalized last segment of the field's binding name (for example,
 `address.birthDate` becomes `BirthDate`). Malformed markers and unmarked
 labels remain literal.
 
-This feature covers annotation **labels only**. Help text, option labels,
-page headings, `Submit`, and `Select…` still require application or template
-customization. To translate validation errors, use Bean Validation message
+#### Texts written by the bundled templates
+
+The bundled templates write two texts of their own: the submit button and the
+empty first option of a single select. They default to English (`Submit`,
+`Select…`) and are translated with these keys in the same message files as the
+labels:
+
+```properties
+# messages_fr.properties
+formatic.submit=Envoyer
+formatic.select.empty=Sélectionnez…
+```
+
+A missing key keeps the English default; Formatic ships no translations of its
+own. Every engine reads the same keys from the same files:
+
+- The Spring Boot starter's Thymeleaf templates read them from the application's
+  `MessageSource` for the request locale; nothing else is needed.
+- `SpringFormRenderModels.fromBinding(...)` (JTE, Pebble, or standalone Thymeleaf
+  with Spring MVC) resolves them through the same `MessageSource`.
+- Without Spring, `FormTexts.resolveBundle(locale, "messages")` reads a resource
+  bundle, and `FormTexts.resolve(locale, lookup)` accepts the same
+  `(key, locale) -> Optional<String>` lookup as `FormFieldLabels.resolve(...)`.
+  Pass the result as the last argument of `FormRenderModel`; the shorter
+  constructors use the English defaults.
+
+The starter's page templates also take their `<title>` from the `formName` model
+attribute and their `lang` attribute from the request locale.
+
+Help text, placeholders, option labels, and `@FormTitle` are written by the
+application and are not translated by Formatic yet. To translate validation errors, use Bean Validation message
 keys as above. Spring Boot's
 default web locale resolution uses the request locale, commonly selected by the
 browser's `Accept-Language` header. You can verify a translation with a request
