@@ -28,6 +28,7 @@ public class FormFieldMetadata {
     private String outerCssClass;
     private Map<String, String> htmlAttributes = new HashMap<>();
     private String group;
+    private String groupLegend;
     private String displayCondition;
     private String pattern;
     private String errorMessage;
@@ -94,6 +95,7 @@ public class FormFieldMetadata {
         this.cssClass = source.cssClass;
         this.outerCssClass = source.outerCssClass;
         this.group = source.group;
+        this.groupLegend = source.groupLegend;
         this.displayCondition = source.displayCondition;
         this.pattern = source.pattern;
         this.errorMessage = source.errorMessage;
@@ -359,6 +361,15 @@ public class FormFieldMetadata {
 
     public void setGroup(String group) {
         this.group = group;
+    }
+
+    /** The legend of the field's group, or {@code null} when the group has none. */
+    public String getGroupLegend() {
+        return groupLegend;
+    }
+
+    public void setGroupLegend(String groupLegend) {
+        this.groupLegend = groupLegend;
     }
 
     public String getDisplayCondition() {

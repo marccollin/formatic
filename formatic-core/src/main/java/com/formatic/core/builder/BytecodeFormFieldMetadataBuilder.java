@@ -5,6 +5,7 @@ import com.formatic.core.form.BytecodeAccessor;
 import com.formatic.core.form.CachedFormMetadata;
 import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FieldIdStyle;
+import com.formatic.core.form.FormGroups;
 import com.formatic.core.form.FormMetadataNaming;
 import com.formatic.core.form.ReflectionFallback;
 import net.bytebuddy.ByteBuddy;
@@ -99,7 +100,8 @@ public class BytecodeFormFieldMetadataBuilder implements FormFieldMetadataBuilde
      * Analyze class with reflection
      */
     private List<FormFieldMetadata> analyzeWithReflection(Class<?> clazz) {
-        return FormMetadataNaming.apply(ReflectionMetadataScanner.scan(clazz, handlers), idStyle, clazz.getName());
+        return FormGroups.apply(clazz,
+                FormMetadataNaming.apply(ReflectionMetadataScanner.scan(clazz, handlers), idStyle, clazz.getName()));
     }
 
 }

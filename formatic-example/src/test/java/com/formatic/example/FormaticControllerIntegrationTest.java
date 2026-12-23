@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.doThrow;
 import static org.hamcrest.Matchers.containsString;
@@ -145,7 +146,7 @@ class FormaticControllerIntegrationTest {
         mockMvc.perform(get("/form").locale(Locale.FRENCH)
                         .param("class", Editor.class.getName())
                         .param("cssLibrary", cssLibrary)
-                        .param("form", layout)
+                        .param("formLayout", layout)
                         .param("mode", "REFLECTION"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("<html lang=\"fr\">")))
@@ -157,12 +158,63 @@ class FormaticControllerIntegrationTest {
         mockMvc.perform(get("/form").locale(Locale.ENGLISH)
                         .param("class", Editor.class.getName())
                         .param("cssLibrary", cssLibrary)
-                        .param("form", layout)
+                        .param("formLayout", layout)
                         .param("mode", "REFLECTION"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("<html lang=\"en\">")))
                 .andExpect(content().string(matchesPattern("(?s).*type=\"submit\"[^>]*>Submit</button>.*")))
                 .andExpect(content().string(containsString("<option value=\"\">Select…</option>")));
+    }
+
+    private static List<FormFieldMetadata> groupedEditorFields() {
+        var name = new FormFieldMetadata("name", FormFieldType.TEXT, "Name", 1);
+        var address = new FormFieldMetadata("address", FormFieldType.TEXT, "Address line", 2);
+        address.setGroup("address");
+        address.setGroupLegend("#{editor.address}");
+        var address2 = new FormFieldMetadata("address2", FormFieldType.TEXT, "Address line 2", 3);
+        address2.setGroup("address");
+        address2.setGroupLegend("#{editor.address}");
+        return List.of(name, address, address2);
+    }
+
+    /** The group's fieldset with its localized legend, wrapping both address fields and not the name. */
+    private static void assertGroupedAddress(String html, String legend) {
+        String compact = html.replaceAll(">\\s+<", "><");
+        int open = compact.indexOf("data-formatic-group=\"address\"");
+        assertThat(open).isPositive();
+        int close = compact.indexOf("</fieldset>", open);
+        String fieldset = compact.substring(compact.lastIndexOf("<fieldset", open), close);
+        assertThat(fieldset).containsPattern("<legend[^>]*>" + legend + "</legend>")
+                .contains("name=\"address\"", "name=\"address2\"").doesNotContain("name=\"name\"");
+        assertThat(compact.indexOf("name=\"name\"")).isBetween(0, open);
+        assertThat(compact).doesNotContain("#{editor.address}");
+    }
+
+    @ParameterizedTest
+    @CsvSource({"BOOTSTRAP,VERTICAL", "BOOTSTRAP,HORIZONTAL", "BULMA,VERTICAL", "BULMA,HORIZONTAL",
+            "TAILWIND,VERTICAL", "TAILWIND,HORIZONTAL"})
+    void starterTemplatesRenderFieldGroups(String cssLibrary, String layout) throws Exception {
+        when(reflectionBuilder.buildMetadata(Editor.class)).thenReturn(groupedEditorFields());
+        for (Locale locale : List.of(Locale.FRENCH, Locale.ENGLISH)) {
+            String html = mockMvc.perform(get("/form").locale(locale)
+                            .param("class", Editor.class.getName())
+                            .param("cssLibrary", cssLibrary)
+                            .param("formLayout", layout)
+                            .param("mode", "REFLECTION"))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            assertGroupedAddress(html, locale == Locale.FRENCH ? "Adresse" : "Address");
+        }
+    }
+
+    @Test
+    void hybridPageRendersFieldGroups() throws Exception {
+        when(reflectionBuilder.buildMetadata(Editor.class)).thenReturn(groupedEditorFields());
+        String html = mockMvc.perform(get("/formhybrid/1").locale(Locale.FRENCH)
+                        .param("class", Editor.class.getName()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertGroupedAddress(html, "Adresse");
     }
 
     @Test
@@ -193,7 +245,7 @@ class FormaticControllerIntegrationTest {
         mockMvc.perform(get("/form")
                         .param("class", Editor.class.getName())
                         .param("cssLibrary", cssLibrary)
-                        .param("form", layout)
+                        .param("formLayout", layout)
                         .param("mode", "REFLECTION"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("data-formatic-depends-on=\"provinceState\"")))
@@ -228,7 +280,7 @@ class FormaticControllerIntegrationTest {
         mockMvc.perform(get("/form")
                         .param("class", Editor.class.getName())
                         .param("cssLibrary", cssLibrary)
-                        .param("form", layout)
+                        .param("formLayout", layout)
                         .param("mode", "REFLECTION"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(matchesPattern(
@@ -252,7 +304,7 @@ class FormaticControllerIntegrationTest {
         mockMvc.perform(get("/form")
                         .param("class", Editor.class.getName())
                         .param("cssLibrary", "BULMA")
-                        .param("form", "VERTICAL")
+                        .param("formLayout", "VERTICAL")
                         .param("mode", "REFLECTION"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("bulma/forms/vertical/form-base"))
@@ -285,7 +337,7 @@ class FormaticControllerIntegrationTest {
         mockMvc.perform(get("/form")
                         .param("class", Editor.class.getName())
                         .param("cssLibrary", "BULMA")
-                        .param("form", "HORIZONTAL")
+                        .param("formLayout", "HORIZONTAL")
                         .param("mode", "REFLECTION"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("bulma/forms/horizontal/form-base"))
@@ -304,7 +356,7 @@ class FormaticControllerIntegrationTest {
         mockMvc.perform(get("/form")
                         .param("class", Editor.class.getName())
                         .param("cssLibrary", "BOOTSTRAP")
-                        .param("form", "HORIZONTAL")
+                        .param("formLayout", "HORIZONTAL")
                         .param("mode", "REFLECTION"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("bootstrap/forms/horizontal/form-base"))
@@ -325,7 +377,7 @@ class FormaticControllerIntegrationTest {
         mockMvc.perform(get("/form")
                         .param("class", Editor.class.getName())
                         .param("cssLibrary", "TAILWIND")
-                        .param("form", "VERTICAL")
+                        .param("formLayout", "VERTICAL")
                         .param("mode", "REFLECTION"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("tailwind/forms/vertical/form-base"))
@@ -341,7 +393,7 @@ class FormaticControllerIntegrationTest {
         mockMvc.perform(get("/form")
                         .param("class", Editor.class.getName())
                         .param("cssLibrary", "TAILWIND")
-                        .param("form", "HORIZONTAL")
+                        .param("formLayout", "HORIZONTAL")
                         .param("mode", "REFLECTION"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("tailwind/forms/horizontal/form-base"))

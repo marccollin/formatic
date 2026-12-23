@@ -38,7 +38,8 @@ optional title and field metadata. Existing metadata builders continue returning
 var definition = new FormDefinition("Contact", builder.buildMetadata(Contact.class));
 ```
 
-To use a class-level `@FormTitle`, resolve it when constructing the definition:
+To use the title of a class-level `@Form(title = ...)` (or of the deprecated
+`@FormTitle`), resolve it when constructing the definition:
 
 ```java
 var title = FormTitleResolver.find(Contact.class).orElse("Contact");
@@ -150,7 +151,7 @@ or empty provider results fail. The exporter never invokes providers. Static
 empty choices without a provider currently mean no choice constraint.
 
 HTML-only and UI presentation properties are not part of this data-only output.
-For example, groups, disabled state, and placeholders are not translated by the
+For example, field groups, disabled state, and placeholders are not translated by the
 JSON Schema exporter. Display conditions are the exception, because they change
 which properties exist and are required; see
 [Display conditions](#display-conditions). The future UI adapter must handle
@@ -406,6 +407,12 @@ Version 1 rules:
 - Types, required rules, bounds, choices/labels, and defaults remain in
   `schema`. Choices use `oneOf` on the property or array items. UI does not
   duplicate these validation rules.
+- `group` is present only for fields of a field group: the group name. The
+  top-level `groups` array, present only when the form has groups, lists each
+  group once, in form order, as `{"name": "address", "legend": "Address"}`;
+  `legend` is plain text and omitted when the group has none. The fields of a
+  group are contiguous in `fields`; render them together, for example in a
+  `<fieldset>`. A definition whose group is split by another field fails export.
 - `displayCondition` is present only for conditional fields, as structured data
   rather than an expression: `{"path": "payment", "operator": "in", "values":
   ["visa"]}`. `operator` is `present`, `absent`, `in`, or `notIn`; `values` is
@@ -418,7 +425,7 @@ Consumers must preserve JSON value types and local date/time strings. A framewor
 adapter unable to preserve a widget's semantics should report an unsupported
 feature, not silently substitute a different value type or convert to UTC.
 Choice widgets require prepared choices; single checkboxes require booleans.
-Range widgets require explicit bounds. Groups, option
+Range widgets require explicit bounds. Option
 groups/disabled/selected flags, cols/wrap, labels as standalone controls, and
 files are not supported in version 1 and fail export. Existing HTML-only
 properties are deliberately excluded.
@@ -540,7 +547,8 @@ Display conditions are supported through the data schema: RJSF renders a
 property declared in an `if`/`then` branch only while the branch applies, and
 requires it only then. A conditional field keeps its name and position in
 `ui:order`; RJSF skips order entries absent from the resolved schema. Its other
-`ui:` options stay at its path. Groups, option groups, disabled options,
+`ui:` options stay at its path. Field groups are ignored: RJSF has no fieldset
+for sibling fields, so the form renders flat. Option groups, disabled options,
 and selected option flags are rejected. Supply explicit typed/legacy defaults rather than selected
 flags. `cols` and `wrap` are not supported; textarea rows are supported. HTML-only
 CSS and raw attributes remain intentionally excluded.
@@ -549,7 +557,7 @@ CSS classes, outer CSS classes, raw HTML attributes, and preformatted HTML
 attribute strings are HTML-only and are deliberately not exported. This
 exclusion is not a validation failure. A frontend library chooses its own theme.
 
-`LABEL`, groups, option groups, and disabled individual options need explicit
+`LABEL`, option groups, and disabled individual options need explicit
 frontend presentation support. Until supported, report
 them as unsupported rather than silently producing a different interface.
 Do not execute `displayCondition` strings as JavaScript or inject raw HTML.

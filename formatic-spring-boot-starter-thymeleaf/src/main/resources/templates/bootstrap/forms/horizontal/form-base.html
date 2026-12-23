@@ -18,31 +18,36 @@
     <form class="" method="post" th:object="${formData}"
           th:attr="enctype=${fields.?[type.name() == 'FILE'].isEmpty() ? null : 'multipart/form-data'}">
 
-        <div th:each="field : ${fields}" th:remove="${#strings.isEmpty(field.displayCondition) ? 'tag' : 'none'}"
-             th:data-formatic-display-condition="${#strings.isEmpty(field.displayCondition) ? null : field.displayCondition}"
-             th:style="${#strings.isEmpty(field.displayCondition) ? null : 'display: contents'}">
+        <th:block th:each="section : ${T(com.formatic.render.internal.FormView).sections(fields)}">
+            <fieldset class="mb-3" th:remove="${section.grouped() ? 'none' : 'tag'}" th:data-formatic-group="${section.group()}">
+                <legend class="fs-5" th:if="${section.legend() != null}" th:text="${section.legend()}"></legend>
+                <div th:each="field : ${section.fields()}" th:remove="${#strings.isEmpty(field.displayCondition) ? 'tag' : 'none'}"
+                     th:data-formatic-display-condition="${#strings.isEmpty(field.displayCondition) ? null : field.displayCondition}"
+                     th:style="${#strings.isEmpty(field.displayCondition) ? null : 'display: contents'}">
 
-            <div th:remove="tag" th:switch="${field.type.name()}">
-                <div th:case="'TEXT'" th:insert="~{bootstrap/forms/horizontal/fields/text-field :: text-field(${field})}"></div>
-                <div th:case="'FILE'" th:insert="~{bootstrap/forms/horizontal/fields/file-field :: file-field(${field})}"></div>
-                <div th:case="'SELECT'" th:insert="~{bootstrap/forms/horizontal/fields/select-field :: select-field(${field})}"></div>
-                <div th:case="'CHECKBOX'" th:insert="~{bootstrap/forms/horizontal/fields/checkbox-field :: checkbox-field(${field})}"></div>
-                <div th:case="'PHONE'" th:insert="~{bootstrap/forms/horizontal/fields/phone-field :: phone-field(${field})}"></div>
-                <div th:case="'URL'" th:insert="~{bootstrap/forms/horizontal/fields/url-field :: url-field(${field})}"></div>
-                <div th:case="'TEXTAREA'" th:insert="~{bootstrap/forms/horizontal/fields/textarea-field :: textarea-field(${field})}"></div>
-                <div th:case="'RADIO'" th:insert="~{bootstrap/forms/horizontal/fields/radio-field :: radio-field(${field})}"></div>
-                <div th:case="'NUMBER'" th:insert="~{bootstrap/forms/horizontal/fields/number-field :: number-field(${field})}"></div>
-                <div th:case="'EMAIL'" th:insert="~{bootstrap/forms/horizontal/fields/email-field :: email-field(${field})}"></div>
-                <div th:case="'PASSWORD'" th:insert="~{bootstrap/forms/horizontal/fields/password-field :: password-field(${field})}"></div>
-                <div th:case="'DATE'" th:insert="~{bootstrap/forms/horizontal/fields/date-field :: date-field(${field})}"></div>
-                <div th:case="'DATETIME_LOCAL'" th:insert="~{bootstrap/forms/horizontal/fields/datetime-field :: datetime-field(${field})}"></div>
-                <div th:case="'TIME'" th:insert="~{bootstrap/forms/horizontal/fields/time-field :: time-field(${field})}"></div>
-                <div th:case="'RANGE'" th:insert="~{bootstrap/forms/horizontal/fields/range-field :: range-field(${field})}"></div>
-                <div th:case="'COLOR'" th:insert="~{bootstrap/forms/horizontal/fields/color-field :: color-field(${field})}"></div>
-                <div th:case="'HIDDEN'" th:insert="~{bootstrap/forms/horizontal/fields/hidden-field :: hidden-field(${field})}"></div>
-            </div>
+                    <div th:remove="tag" th:switch="${field.type.name()}">
+                        <div th:case="'TEXT'" th:insert="~{bootstrap/forms/horizontal/fields/text-field :: text-field(${field})}"></div>
+                        <div th:case="'FILE'" th:insert="~{bootstrap/forms/horizontal/fields/file-field :: file-field(${field})}"></div>
+                        <div th:case="'SELECT'" th:insert="~{bootstrap/forms/horizontal/fields/select-field :: select-field(${field})}"></div>
+                        <div th:case="'CHECKBOX'" th:insert="~{bootstrap/forms/horizontal/fields/checkbox-field :: checkbox-field(${field})}"></div>
+                        <div th:case="'PHONE'" th:insert="~{bootstrap/forms/horizontal/fields/phone-field :: phone-field(${field})}"></div>
+                        <div th:case="'URL'" th:insert="~{bootstrap/forms/horizontal/fields/url-field :: url-field(${field})}"></div>
+                        <div th:case="'TEXTAREA'" th:insert="~{bootstrap/forms/horizontal/fields/textarea-field :: textarea-field(${field})}"></div>
+                        <div th:case="'RADIO'" th:insert="~{bootstrap/forms/horizontal/fields/radio-field :: radio-field(${field})}"></div>
+                        <div th:case="'NUMBER'" th:insert="~{bootstrap/forms/horizontal/fields/number-field :: number-field(${field})}"></div>
+                        <div th:case="'EMAIL'" th:insert="~{bootstrap/forms/horizontal/fields/email-field :: email-field(${field})}"></div>
+                        <div th:case="'PASSWORD'" th:insert="~{bootstrap/forms/horizontal/fields/password-field :: password-field(${field})}"></div>
+                        <div th:case="'DATE'" th:insert="~{bootstrap/forms/horizontal/fields/date-field :: date-field(${field})}"></div>
+                        <div th:case="'DATETIME_LOCAL'" th:insert="~{bootstrap/forms/horizontal/fields/datetime-field :: datetime-field(${field})}"></div>
+                        <div th:case="'TIME'" th:insert="~{bootstrap/forms/horizontal/fields/time-field :: time-field(${field})}"></div>
+                        <div th:case="'RANGE'" th:insert="~{bootstrap/forms/horizontal/fields/range-field :: range-field(${field})}"></div>
+                        <div th:case="'COLOR'" th:insert="~{bootstrap/forms/horizontal/fields/color-field :: color-field(${field})}"></div>
+                        <div th:case="'HIDDEN'" th:insert="~{bootstrap/forms/horizontal/fields/hidden-field :: hidden-field(${field})}"></div>
+                    </div>
 
-        </div>
+                </div>
+            </fieldset>
+        </th:block>
         <button class="btn btn-primary" type="submit" th:text="${#messages.msgOrNull('formatic.submit') ?: 'Submit'}">Submit</button>
         <th:block th:with="dependentSelectScript=${T(com.formatic.render.internal.FormView).dependentSelectScript(fields)}">
             <script th:if="${dependentSelectScript != null}" th:utext="${dependentSelectScript}"></script>

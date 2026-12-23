@@ -19,8 +19,22 @@
         <input type="hidden" name="{{ hidden.key }}" value="{{ hidden.value }}">
     {% endfor %}
     {% if grid is not null %}<div class="{{ grid }}">{% endif %}
-    {% for view in fields %}
-        {% include "formatic/pebble/field.peb" %}
+    {% for section in sections %}
+        {% if section.grouped() %}
+            {% set groupGrid = style.groupGrid() %}
+            <fieldset class="{{ style.groupClass() }}" data-formatic-group="{{ section.group() }}">
+                {% if section.legend() is not null %}<legend class="{{ style.groupLegendClass() }}">{{ section.legend() }}</legend>{% endif %}
+                {% if groupGrid is not null %}<div class="{{ groupGrid }}">{% endif %}
+                {% for view in section.fields() %}
+                    {% include "formatic/pebble/field.peb" %}
+                {% endfor %}
+                {% if groupGrid is not null %}</div>{% endif %}
+            </fieldset>
+        {% else %}
+            {% for view in section.fields() %}
+                {% include "formatic/pebble/field.peb" %}
+            {% endfor %}
+        {% endif %}
     {% endfor %}
     <div class="{{ style.submitWrapper() }}"><button class="{{ style.submitClass() }}" type="submit">{{ form.texts().submit() }}</button></div>
     {% if grid is not null %}</div>{% endif %}

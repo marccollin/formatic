@@ -4,6 +4,7 @@ import com.formatic.core.form.SelectRadioOption;
 import com.formatic.core.form.FormConstraintValidator;
 import com.formatic.core.form.ConstraintValidationException;
 import com.formatic.core.form.FieldIdStyle;
+import com.formatic.core.form.FormGroups;
 import com.formatic.core.form.FormMetadataNaming;
 import com.formatic.core.service.OptionsProviderService;
 import org.slf4j.Logger;
@@ -13,7 +14,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
 import com.formatic.core.form.FormFieldMetadata;
 
@@ -76,9 +76,10 @@ public class CompileTimeFormFieldMetadataBuilder implements FormFieldMetadataBui
             log.info("Loaded metadata for {}... Fields: {}", clazz.getSimpleName(), resolvedMetadata.size());
 
             //sort and put in a immuable list
-            return resolvedMetadata.stream()
+            //Groups are checked on the final order
+            return Collections.unmodifiableList(FormGroups.apply(clazz, resolvedMetadata.stream()
                     .sorted(java.util.Comparator.comparingInt(FormFieldMetadata::getOrder))
-                    .collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
+                    .toList()));
 
 
         } catch (ConstraintValidationException e) {

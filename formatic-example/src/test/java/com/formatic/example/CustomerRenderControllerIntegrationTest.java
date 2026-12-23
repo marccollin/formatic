@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -84,6 +85,7 @@ class CustomerRenderControllerIntegrationTest {
         mvc.perform(get("/{engine}/customer", engine).locale(Locale.FRENCH))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(">Rue</")))
+                .andExpect(content().string(matchesPattern("(?s).*data-formatic-group=\"address\">\\s*<legend[^>]*>Adresse</legend>.*")))
                 .andExpect(content().string(containsString(">Envoyer</button>")))
                 .andExpect(content().string(not(containsString("#{customer.street}"))));
         mvc.perform(post("/{engine}/customer", engine).locale(Locale.FRENCH)
@@ -94,6 +96,7 @@ class CustomerRenderControllerIntegrationTest {
         mvc.perform(get("/{engine}/customer", engine).locale(Locale.ENGLISH))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(">Street</")))
+                .andExpect(content().string(matchesPattern("(?s).*<legend[^>]*>Address</legend>.*")))
                 .andExpect(content().string(containsString(">Submit</button>")));
     }
 

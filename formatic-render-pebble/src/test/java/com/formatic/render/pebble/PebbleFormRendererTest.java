@@ -211,4 +211,30 @@ class PebbleFormRendererTest {
         assertThat(defaults).containsPattern("type=\"submit\"[^>]*>Submit</button>")
                 .contains("<option value=\"\">Select…</option>");
     }
+
+    @Test
+    void rendersFieldGroupsAsFieldsetsWithEscapedLegends() {
+        var name = new FormFieldMetadata("name", FormFieldType.TEXT, "Name", 1);
+        var street = new FormFieldMetadata("address.street", FormFieldType.TEXT, "Street", 2);
+        street.setGroup("address");
+        street.setGroupLegend("Address <b>");
+        var city = new FormFieldMetadata("address.city", FormFieldType.TEXT, "City", 3);
+        city.setGroup("address");
+        city.setGroupLegend("Address <b>");
+        var note = new FormFieldMetadata("note", FormFieldType.TEXT, "Note", 4);
+        note.setGroup("extra");
+
+        String html = renderer.render(new FormRenderModel(null, "", List.of(new RenderField(name),
+                new RenderField(street), new RenderField(city), new RenderField(note))));
+        String compact = html.replaceAll(">\\s+<", "><");
+        assertThat(compact)
+                .containsOnlyOnce("<fieldset class=\"col-12\" data-formatic-group=\"address\"><legend class=\"fs-5\">Address &lt;b&gt;</legend><div class=\"row g-3\">")
+                .containsOnlyOnce("<fieldset class=\"col-12\" data-formatic-group=\"extra\"><div class=\"row g-3\">")
+                .doesNotContain("<legend class=\"fs-5\"></legend>");
+        int open = compact.indexOf("data-formatic-group=\"address\"");
+        int close = compact.indexOf("</fieldset>", open);
+        assertThat(compact.indexOf("name=\"name\"")).isBetween(0, open);
+        assertThat(compact.substring(open, close)).contains("name=\"address.street\"", "name=\"address.city\"")
+                .doesNotContain("name=\"note\"");
+    }
 }

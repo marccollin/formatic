@@ -1,12 +1,14 @@
 package com.formatic.example.dto;
 
 import com.formatic.core.annotation.NestedForm;
-import com.formatic.core.annotation.FormTitle;
+import com.formatic.core.annotation.FieldGroup;
+import com.formatic.core.annotation.Form;
 import com.formatic.core.annotation.TextInput;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 
-@FormTitle("Customer details")
+@Form(title = "Customer details",
+        groups = @FieldGroup(name = "address", legend = "#{customer.address}"))
 public class CustomerForm {
     @TextInput(label = "Customer name", required = true)
     private String name;
@@ -21,11 +23,11 @@ public class CustomerForm {
     public void setAddress(Address address) { this.address = address; }
 
     public static class Address {
-        @TextInput(label = "#{customer.street}", required = true)
+        @TextInput(label = "#{customer.street}", required = true, group = "address")
         @NotBlank(message = "Street is required.")
         private String street;
 
-        @TextInput(label = "City", required = true)
+        @TextInput(label = "City", required = true, group = "address")
         private String city;
 
         public String getStreet() { return street; }

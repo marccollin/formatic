@@ -3,6 +3,7 @@ package com.formatic.core.builder;
 import com.formatic.core.annotation.handler.FormFieldAnnotationHandler;
 import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FieldIdStyle;
+import com.formatic.core.form.FormGroups;
 import com.formatic.core.form.FormMetadataNaming;
 
 import java.util.List;
@@ -37,6 +38,7 @@ public class ReflectionFormFieldMetadataBuilder  implements FormFieldMetadataBui
     }
 
     private List<FormFieldMetadata> buildMetadataInternal(Class<?> clazz) {
-        return FormMetadataNaming.apply(ReflectionMetadataScanner.scan(clazz, handlers), idStyle, clazz.getName());
+        return FormGroups.apply(clazz,
+                FormMetadataNaming.apply(ReflectionMetadataScanner.scan(clazz, handlers), idStyle, clazz.getName()));
     }
 }

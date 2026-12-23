@@ -8,8 +8,8 @@ import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
 import com.formatic.example.dto.BuilderMode;
 import com.formatic.example.dto.CssLibrary;
 import com.formatic.example.dto.Editor;
-import com.formatic.example.dto.Form;
 import com.formatic.spring.render.SpringFormFieldLabels;
+import com.formatic.render.FormLayout;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
@@ -50,7 +50,8 @@ public class FormaticController {
 
     @GetMapping("/form")
     public String showFormNew(@RequestParam("class") String className, @RequestParam("cssLibrary") CssLibrary cssLibrary,
-                              @RequestParam(required = false) BuilderMode mode, Form form, Model model, Locale locale)
+                              @RequestParam(required = false) BuilderMode mode,
+                              @RequestParam(name = "formLayout", required = false) FormLayout formLayout, Model model, Locale locale)
             throws ClassNotFoundException, NoSuchMethodException, InvocationTargetException,
             InstantiationException, IllegalAccessException {
         Class<?> formClass = Class.forName(className);
@@ -69,7 +70,7 @@ public class FormaticController {
         model.addAttribute("formName", formClass.getSimpleName());
         model.addAttribute("formData", formClass.getDeclaredConstructor().newInstance());
 
-        if (form == Form.HORIZONTAL) {
+        if (formLayout == FormLayout.HORIZONTAL) {
             return cssLibrary.name().toLowerCase() + "/forms/horizontal/form-base";
         }
 

@@ -4,6 +4,7 @@ import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FormConstraintValidator;
 import com.formatic.core.form.ConstraintValidationException;
 import com.formatic.core.form.FormDisplayConditions;
+import com.formatic.core.form.FormGroups;
 import com.formatic.core.form.FormDataType;
 import com.formatic.core.form.FormDataTypes;
 import com.palantir.javapoet.*;
@@ -353,6 +354,13 @@ public class FormMetadataProcessor extends AbstractProcessor {
                             classElement.getQualifiedName() + "." + collected.prefix() + propertyName);
                     //Generate : [field]Meta.setDisplayCondition("address.hasCompany");
                     buildMethodBuilder.addStatement("$N.setDisplayCondition($S)", metaObjectName, displayCondition);
+                }
+                String group = getAnnotationValue(values, "group", "");
+                if (!group.isEmpty()) {
+                    FormGroups.checkName(group,
+                            classElement.getQualifiedName() + "." + collected.prefix() + propertyName);
+                    //Generate : [field]Meta.setGroup("address");
+                    buildMethodBuilder.addStatement("$N.setGroup($S)", metaObjectName, group);
                 }
 
                 //Add the configured object to the list

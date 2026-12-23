@@ -1,5 +1,4 @@
 @import com.formatic.render.FormRenderModel
-@import com.formatic.render.internal.FieldView
 @import com.formatic.render.internal.FormView
 @import com.formatic.render.internal.FormStyle
 @param FormRenderModel form
@@ -23,8 +22,23 @@
         <input type="hidden" name="${hidden.getKey()}" value="${hidden.getValue()}">
     @endfor
     @template.formatic.wrap(css = style.fieldsGrid(), content = @`
-        @for(var field : form.fields())
-            @template.formatic.field(new FieldView(field, form.texts()), style)
+        @for(var section : FormView.viewSections(form))
+            @if(section.grouped())
+                <fieldset class="${style.groupClass()}" data-formatic-group="${section.group()}">
+                    @if(section.legend() != null)
+                        <legend class="${style.groupLegendClass()}">${section.legend()}</legend>
+                    @endif
+                    @template.formatic.wrap(css = style.groupGrid(), content = @`
+                        @for(var view : section.fields())
+                            @template.formatic.field(view, style)
+                        @endfor
+                    `)
+                </fieldset>
+            @else
+                @for(var view : section.fields())
+                    @template.formatic.field(view, style)
+                @endfor
+            @endif
         @endfor
         <div class="${style.submitWrapper()}"><button class="${style.submitClass()}" type="submit">${form.texts().submit()}</button></div>
     `)

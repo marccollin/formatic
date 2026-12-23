@@ -871,6 +871,71 @@ RJSF exporters translate display conditions; see
 Hiding a field is a usability aid, not authorization: a client can still submit
 a value for a hidden field, so check sensitive combinations in the application.
 
+### Form settings and field groups
+
+Form-level settings live in one class-level annotation, `@Form`: its `title`,
+and the legends of its field groups. A field joins a group with the `group`
+attribute that every input annotation has:
+
+```java
+import com.formatic.core.annotation.FieldGroup;
+import com.formatic.core.annotation.Form;
+
+@Form(title = "Customer details", groups = {
+        @FieldGroup(name = "identity", legend = "#{customer.identity}"),
+        @FieldGroup(name = "address", legend = "Address")
+})
+public class CustomerForm {
+    @TextInput(label = "First name", group = "identity")
+    private String firstName;
+
+    @TextInput(label = "Last name", group = "identity")
+    private String lastName;
+
+    @TextInput(label = "Street", group = "address")
+    private String street;
+
+    @TextInput(label = "City", group = "address")
+    private String city;
+
+    @TextareaInput(label = "Comment")
+    private String comment;
+}
+```
+
+The fields of a group are rendered together in a `<fieldset>` with the legend
+as `<legend>`; ungrouped fields render as before. Rules:
+
+- The fields of a group must be contiguous in the form's order (declaration
+  order, or `order`). A group split by another field throws
+  `ConstraintValidationException`.
+- A group name is a letter followed by letters, digits, `_` or `-`. It is not
+  prefixed by the nested path: fields of a `@NestedForm` DTO join the group as
+  they are. If a nested DTO with groups is used twice in a form, both copies
+  share the same group names: adjacent copies merge into one fieldset, otherwise
+  the group is split and rejected.
+- A legend `#{key}` is resolved like field labels (see
+  [Internationalization](#internationalization)); a missing message falls back
+  to the capitalized group name.
+- A group used by fields but not declared in `@Form(groups = ...)` is rendered
+  without a legend. A `@FieldGroup` used by no field, declared twice, or with an
+  invalid name throws `ConstraintValidationException`. `@FieldGroup`
+  declarations can also be placed on a `@NestedForm` DTO's own `@Form`.
+- With [conditional display](#conditional-display), a group whose fields are all
+  hidden is hidden too.
+- Groups are flat: a group cannot contain another group.
+
+The bundled Thymeleaf starter templates, the standalone Thymeleaf, JTE, and
+Pebble renderers, and the hybrid page render groups with each CSS library's
+styling. The neutral JSON UI contract exports them; the RJSF adapter ignores
+them and renders the fields flat (see [JSON support](JSON_SUPPORT.md)).
+
+`@FormTitle` is deprecated: use `@Form(title = ...)`. It still works until it
+is removed, but a class cannot declare both. `@FormaticValidated` stays a
+separate annotation, because it is a Jakarta Validation constraint. If your
+code has its own type named `Form`, import the annotation explicitly
+(`import com.formatic.core.annotation.Form;`) or write its full name.
+
 ### Nested DTOs
 
 Mark a single nested DTO field with `@NestedForm`. Its annotated fields are
@@ -961,7 +1026,7 @@ Try the example with:
 http://localhost:8080/form?class=com.formatic.example.dto.CustomerForm&cssLibrary=BOOTSTRAP&mode=REFLECTION
 
 # Bulma responsive two-column layout
-http://localhost:8080/form?class=com.formatic.example.dto.CustomerForm&cssLibrary=BULMA&form=HORIZONTAL&mode=REFLECTION
+http://localhost:8080/form?class=com.formatic.example.dto.CustomerForm&cssLibrary=BULMA&formLayout=HORIZONTAL&mode=REFLECTION
 ```
 
 ### Validation feedback and accessibility
@@ -1174,7 +1239,7 @@ own. Every engine reads the same keys from the same files:
 The starter's page templates also take their `<title>` from the `formName` model
 attribute and their `lang` attribute from the request locale.
 
-Help text, placeholders, option labels, and `@FormTitle` are written by the
+Help text, placeholders, option labels, and the form title are written by the
 application and are not translated by Formatic yet. To translate validation errors, use Bean Validation message
 keys as above. Spring Boot's
 default web locale resolution uses the request locale, commonly selected by the
@@ -1248,7 +1313,7 @@ current URL.
 For Spring MVC, call `SpringFormRenderModels.fromBinding(...)` with the form
 metadata, `BindingResult`, `MessageSource`, and request locale. The adapter keeps
 dotted field names and resolved validation errors, including errors on nested
-DTOs. To use a class-level `@FormTitle`, pass
+DTOs. To use the title of a class-level `@Form(title = ...)`, pass
 `FormTitleResolver.find(CustomerForm.class).orElse("Customer")` as the title;
 the adapter does not resolve it automatically. Pass a different title directly
 when the context requires an override. Pass the resulting model to a [named MVC view](#using-jte-or-pebble-as-spring-mvc-views),
@@ -1401,7 +1466,7 @@ Open `http://localhost:8080/form` with the following query parameters. Enum valu
 |---|---|---|
 | `class` | Fully qualified name of an annotated DTO, such as `com.formatic.example.dto.Editor` | Required |
 | `cssLibrary` | `BOOTSTRAP`, `TAILWIND`, or `BULMA` | Required |
-| `form` | `VERTICAL` or `HORIZONTAL` | `VERTICAL` |
+| `formLayout` | `VERTICAL` or `HORIZONTAL` | `VERTICAL` |
 | `mode` | `BYTECODE`, `REFLECTION`, or `COMPILE_TIME_GENERATION` | `BYTECODE` |
 
 The example module includes these DTOs. Use their fully qualified name as the `class` parameter:
@@ -1419,40 +1484,40 @@ The builder query parameter is named `mode`, not `builderMode`.
 Bootstrap horizontal form using the default bytecode builder:
 
 ```text
-http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BOOTSTRAP&form=HORIZONTAL
+http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BOOTSTRAP&formLayout=HORIZONTAL
 ```
 
 Bootstrap vertical form using reflection:
 
 ```text
-http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BOOTSTRAP&form=VERTICAL&mode=REFLECTION
+http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BOOTSTRAP&formLayout=VERTICAL&mode=REFLECTION
 ```
 
 Tailwind vertical form using compile-time generated metadata:
 
 ```text
-http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=TAILWIND&form=VERTICAL&mode=COMPILE_TIME_GENERATION
+http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=TAILWIND&formLayout=VERTICAL&mode=COMPILE_TIME_GENERATION
 ```
 
 Tailwind horizontal form:
 
 ```text
-http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=TAILWIND&form=HORIZONTAL
+http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=TAILWIND&formLayout=HORIZONTAL
 ```
 
 Bulma vertical form:
 
 ```text
-http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BULMA&form=VERTICAL
+http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BULMA&formLayout=VERTICAL
 ```
 
 Bulma responsive two-column form:
 
 ```text
-http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BULMA&form=HORIZONTAL
+http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BULMA&formLayout=HORIZONTAL
 ```
 
-To compare builders, keep `class`, `cssLibrary`, and `form` unchanged and vary only `mode`.
+To compare builders, keep `class`, `cssLibrary`, and `formLayout` unchanged and vary only `mode`.
 Compile-time mode requires generated metadata for the DTO. The example module configures the annotation processor;
 running it through Gradle generates the metadata during compilation.
 
@@ -1466,7 +1531,7 @@ Unlike `/form`, which creates a new instance of the DTO selected by `class`,
 `/formfeeded` always creates an `Editor` and sets several values in the controller
 before rendering, including city, postal code, birth date, interests, and payment method.
 It uses the reflection builder and the Bootstrap vertical layout.
-There are no `class`, `cssLibrary`, `form`, or `mode` parameters for this endpoint,
+There are no `class`, `cssLibrary`, `formLayout`, or `mode` parameters for this endpoint,
 and no REST request is needed to populate its values.
 
 Submitting this form sends `POST /formfeeded`. The example binds the submitted

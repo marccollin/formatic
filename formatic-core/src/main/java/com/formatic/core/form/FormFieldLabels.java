@@ -14,8 +14,9 @@ public final class FormFieldLabels {
     }
 
     /**
-     * Resolve labels of the form {@code #{key}} using an application-provided lookup.
-     * Missing messages use the capitalized final segment of the submitted field name.
+     * Resolve labels and group legends of the form {@code #{key}} using an application-provided
+     * lookup. Missing messages use the capitalized final segment of the submitted field name
+     * (labels) or the capitalized group name (legends).
      */
     public static List<FormFieldMetadata> resolve(List<FormFieldMetadata> fields, Locale locale,
             BiFunction<String, Locale, Optional<String>> messages) {
@@ -24,21 +25,31 @@ public final class FormFieldLabels {
         Objects.requireNonNull(messages, "messages");
         return fields.stream().map(field -> {
             var copy = new FormFieldMetadata(field);
-            String label = field.getLabel();
-            if (label != null && label.startsWith("#{") && label.endsWith("}") && label.length() > 3) {
-                String key = label.substring(2, label.length() - 1);
-                Optional<String> value = Objects.requireNonNull(messages.apply(key, locale), "message result");
-                if (value.isPresent()) {
-                    copy.setLabel(value.get());
-                } else {
-                    LOG.log(System.Logger.Level.WARNING, "Missing form label message ''{0}'' for locale {1}; using field name", key, locale);
-                    String name = field.getName();
-                    String last = name.substring(name.lastIndexOf('.') + 1);
-                    copy.setLabel(last.isEmpty() ? name : last.substring(0, 1).toUpperCase(Locale.ROOT) + last.substring(1));
-                }
+            if (isKey(field.getLabel())) {
+                copy.setLabel(message(field.getLabel(), locale, messages, "form label", field.getName()));
+            }
+            if (isKey(field.getGroupLegend())) {
+                copy.setGroupLegend(message(field.getGroupLegend(), locale, messages, "group legend", field.getGroup()));
             }
             return copy;
         }).toList();
+    }
+
+    private static boolean isKey(String text) {
+        return text != null && text.startsWith("#{") && text.endsWith("}") && text.length() > 3;
+    }
+
+    private static String message(String text, Locale locale, BiFunction<String, Locale, Optional<String>> messages,
+                                  String kind, String name) {
+        String key = text.substring(2, text.length() - 1);
+        Optional<String> value = Objects.requireNonNull(messages.apply(key, locale), "message result");
+        if (value.isPresent()) {
+            return value.get();
+        }
+        LOG.log(System.Logger.Level.WARNING, "Missing {0} message ''{1}'' for locale {2}; using ''{3}''",
+                kind, key, locale, name);
+        String last = name.substring(name.lastIndexOf('.') + 1);
+        return last.isEmpty() ? name : last.substring(0, 1).toUpperCase(Locale.ROOT) + last.substring(1);
     }
 
     /** Resolve labels from the application's standard Java resource bundle. */
