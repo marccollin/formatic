@@ -1,0 +1,33 @@
+package com.formatic.core.annotation;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+/**
+ * Form-level settings of a form DTO.
+ *
+ * <pre>{@code
+ * @Form(title = "#{customer.title}", groups = {
+ *     @FieldGroup(name = "identity", legend = "#{customer.identity}"),
+ *     @FieldGroup(name = "address", legend = "Address")
+ * })
+ * public class CustomerForm { ... }
+ * }</pre>
+ *
+ * Group declarations may also be placed on a {@link NestedForm} DTO; a group name may be
+ * declared only once per form.
+ */
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.TYPE)
+public @interface Form {
+    /** The form title, or empty for none. Applications may resolve a {@code #{key}} title. */
+    String title() default "";
+
+    /**
+     * Legends of the field groups used by the form's fields ({@code group} attribute).
+     * A group used by fields but not declared here is rendered without a legend.
+     */
+    FieldGroup[] groups() default {};
+}

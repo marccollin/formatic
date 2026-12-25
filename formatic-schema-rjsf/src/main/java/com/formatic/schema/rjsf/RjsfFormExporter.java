@@ -109,9 +109,7 @@ public final class RjsfFormExporter {
     }
 
     private void validatePresentation(FormFieldMetadata field) {
-        if (hasText(field.getGroup())) {
-            throw error(field, "group layout is unsupported");
-        }
+        //Field groups are ignored: RJSF has no fieldset for sibling fields, the form renders flat.
         if (field.getOptions() != null) {
             for (var option : field.getOptions()) {
                 if (option.isDisabled() || hasText(option.getGroup()) || option.isSelected()) {

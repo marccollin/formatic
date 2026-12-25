@@ -13,6 +13,7 @@
 - Generate form fields from annotations on Java DTOs, including nested DTOs (`@NestedForm`).
 - Support text, date/time, range, color, choice, checkbox, file, and other common input types.
 - Fill choices with static values or dynamic option providers, and link selects in a master-detail relationship with `dependsOn` (province → city).
+- Group related fields in a `<fieldset>` with a legend (`group` attribute and `@Form(groups = @FieldGroup(...))`).
 - Show or hide fields with `displayCondition` (for example `displayCondition = "paymentMethod=visa"`); hidden fields are neither submitted nor validated.
 - Render HTML with your choice of template engine:
   - **Thymeleaf**: Spring Boot starter for Spring MVC, or a standalone renderer without Spring.
@@ -211,7 +212,7 @@ Examples:
 http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BOOTSTRAP
 
 # Bulma responsive two-column
-http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BULMA&form=HORIZONTAL
+http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BULMA&formLayout=HORIZONTAL
 
 # Tailwind vertical
 http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=TAILWIND

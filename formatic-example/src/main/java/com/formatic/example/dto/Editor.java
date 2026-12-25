@@ -8,6 +8,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 
+@Form(groups = @FieldGroup(name = "address", legend = "#{editor.address}"))
 public class Editor {
 
     @HiddenInput
@@ -16,23 +17,23 @@ public class Editor {
     @TextInput(minLength = 2, maxLength = 20, label = "name")
     private String name;
 
-    @TextInput
+    @TextInput(group = "address")
     private String address;
 
-    @TextInput
+    @TextInput(group = "address")
     private String address2;
 
-    @SelectInput(optionsProvider = "getProvinces", required = true)
+    @SelectInput(optionsProvider = "getProvinces", required = true, group = "address")
     private String provinceState;
 
     //Master-detail: only the cities of the selected province are shown.
-    @SelectInput(optionsProvider = "getCitiesByProvince", dependsOn = "provinceState", required = true)
+    @SelectInput(optionsProvider = "getCitiesByProvince", dependsOn = "provinceState", required = true, group = "address")
     private String city;
 
-    @TextInput(defaultValue = "Canada", disabled = true)
+    @TextInput(defaultValue = "Canada", disabled = true, group = "address")
     private String country;
 
-    @TextInput(pattern = "[A-Za-z][0-9][A-Za-z] [0-9][A-Za-z][0-9]", maxLength = 7, placeholder = "A1A 1A1", title = "Enter a valid Canadian postal code (e.g., A1A 1A1)")
+    @TextInput(pattern = "[A-Za-z][0-9][A-Za-z] [0-9][A-Za-z][0-9]", maxLength = 7, placeholder = "A1A 1A1", title = "Enter a valid Canadian postal code (e.g., A1A 1A1)", group = "address")
     private String codePostal;
 
     @PhoneInput(pattern = "[0-9]{3}-[0-9]{3}-[0-9]{4}", placeholder = "514-272-2323")

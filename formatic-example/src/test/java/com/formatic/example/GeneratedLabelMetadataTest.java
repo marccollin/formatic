@@ -2,6 +2,8 @@ package com.formatic.example;
 
 import com.formatic.core.annotation.handler.DateInputHandler;
 import com.formatic.core.annotation.handler.FormFieldAnnotationHandler;
+import com.formatic.core.annotation.handler.RadioInputHandler;
+import com.formatic.core.annotation.handler.TextInputHandler;
 import com.formatic.core.builder.BytecodeFormFieldMetadataBuilder;
 import com.formatic.core.builder.CompileTimeFormFieldMetadataBuilder;
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
@@ -19,7 +21,9 @@ import static org.mockito.Mockito.mock;
 class GeneratedLabelMetadataTest {
     @Test
     void allBuilderModesKeepMessageKeysUntilRequestLocalization() {
-        List<FormFieldAnnotationHandler<?>> handlers = List.of(new DateInputHandler());
+        //Editor declares @FieldGroup("address"), used by text fields; cardHolder's displayCondition needs the radio.
+        List<FormFieldAnnotationHandler<?>> handlers = List.of(new DateInputHandler(), new TextInputHandler(),
+                new RadioInputHandler(null));
         var reflection = new ReflectionFormFieldMetadataBuilder(handlers);
         var bytecode = new BytecodeFormFieldMetadataBuilder(handlers);
         var generated = new CompileTimeFormFieldMetadataBuilder(

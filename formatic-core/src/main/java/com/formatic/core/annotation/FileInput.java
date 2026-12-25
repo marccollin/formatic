@@ -35,4 +35,11 @@ public @interface FileInput {
      * {@link com.formatic.core.form.DisplayConditionExpression}.
      */
     String displayCondition() default "";
+
+    /**
+     * Name of the field group this field belongs to. Fields of one group are rendered together
+     * in a {@code <fieldset>}; they must be contiguous in the form's order. The group's legend
+     * is declared with {@link FieldGroup} in {@link Form#groups()}. Empty means no group.
+     */
+    String group() default "";
 }

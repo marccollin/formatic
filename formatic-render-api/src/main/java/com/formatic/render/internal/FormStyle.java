@@ -37,6 +37,36 @@ public record FormStyle(FormTheme theme, FormLayout layout) {
         };
     }
 
+    /** Class of a field group's {@code <fieldset>}. */
+    public String groupClass() {
+        boolean horizontal = layout == FormLayout.HORIZONTAL;
+        return switch (theme) {
+            case BOOTSTRAP -> horizontal ? "mb-3" : "col-12";
+            case TAILWIND -> horizontal ? "md:col-span-2 rounded-md border border-gray-200 p-4"
+                    : "rounded-md border border-gray-200 p-4";
+            case BULMA -> horizontal ? "column is-full" : "box";
+        };
+    }
+
+    /** Class of a field group's {@code <legend>}. */
+    public String groupLegendClass() {
+        return switch (theme) {
+            case BOOTSTRAP -> "fs-5";
+            case TAILWIND -> "px-1 text-lg font-medium text-gray-900";
+            case BULMA -> "title is-5";
+        };
+    }
+
+    /** Grid wrapping the fields inside a group, or {@code null} when they need none. */
+    public String groupGrid() {
+        boolean horizontal = layout == FormLayout.HORIZONTAL;
+        return switch (theme) {
+            case BOOTSTRAP -> horizontal ? null : "row g-3";
+            case TAILWIND -> horizontal ? "grid grid-cols-1 gap-6 md:grid-cols-2" : null;
+            case BULMA -> horizontal ? "columns is-multiline" : null;
+        };
+    }
+
     public String fieldWrapper(String custom) {
         String base = switch (theme) {
             case BOOTSTRAP -> bootstrapHorizontal() ? "row mb-3" : null;

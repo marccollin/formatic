@@ -99,9 +99,6 @@ class RjsfFormExporterTest {
     @Test
     void rejectsUnsupportedPresentationAndReservedBindingPaths() {
         var field = field("name", FormFieldType.TEXT, FormDataType.STRING);
-        field.setGroup("Contact");
-        assertFailure(field, "group");
-        field.setGroup("");
         field.setDisplayCondition("enabled == true");
         assertFailure(field, "displayCondition");
         field.setDisplayCondition("");
@@ -179,5 +176,19 @@ class RjsfFormExporterTest {
         assertThat(result.schema().at("/properties").has("cardHolder")).isFalse();
         assertThat(result.schema().at("/allOf/0/then/properties").has("cardHolder")).isTrue();
         assertThat(result.schema().at("/allOf/0/then/required/0").asText()).isEqualTo("cardHolder");
+    }
+
+    @Test
+    void ignoresFieldGroupsAndRendersFlat() {
+        var street = field("street", FormFieldType.TEXT, FormDataType.STRING);
+        street.setGroup("address");
+        street.setGroupLegend("Address");
+        var city = field("city", FormFieldType.TEXT, FormDataType.STRING);
+        city.setGroup("address");
+
+        var result = exporter.export(new FormDefinition(null, List.of(street, city)));
+        assertThat(result.uiSchema().get("ui:order").toString()).isEqualTo("[\"street\",\"city\"]");
+        assertThat(result.uiSchema().toString()).doesNotContain("address", "Address");
+        assertThat(result.schema().toString()).doesNotContain("address", "Address");
     }
 }

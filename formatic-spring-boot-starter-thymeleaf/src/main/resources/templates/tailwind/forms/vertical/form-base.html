@@ -16,31 +16,36 @@
         <form class="space-y-6" method="post" th:object="${formData}"
               th:attr="enctype=${fields.?[type.name() == 'FILE'].isEmpty() ? null : 'multipart/form-data'}">
 
-        <div th:each="field : ${fields}" th:remove="${#strings.isEmpty(field.displayCondition) ? 'tag' : 'none'}"
-             th:data-formatic-display-condition="${#strings.isEmpty(field.displayCondition) ? null : field.displayCondition}"
-             th:style="${#strings.isEmpty(field.displayCondition) ? null : 'display: contents'}">
+        <th:block th:each="section : ${T(com.formatic.render.internal.FormView).sections(fields)}">
+            <fieldset class="rounded-md border border-gray-200 p-4" th:remove="${section.grouped() ? 'none' : 'tag'}" th:data-formatic-group="${section.group()}">
+                <legend class="px-1 text-lg font-medium text-gray-900" th:if="${section.legend() != null}" th:text="${section.legend()}"></legend>
+                <div th:each="field : ${section.fields()}" th:remove="${#strings.isEmpty(field.displayCondition) ? 'tag' : 'none'}"
+                     th:data-formatic-display-condition="${#strings.isEmpty(field.displayCondition) ? null : field.displayCondition}"
+                     th:style="${#strings.isEmpty(field.displayCondition) ? null : 'display: contents'}">
 
-            <div th:remove="tag" th:switch="${field.type.name()}">
-                <div th:case="'TEXT'" th:insert="~{tailwind/forms/vertical/fields/text-field :: text-field(${field})}"></div>
-                <div th:case="'FILE'" th:insert="~{tailwind/forms/vertical/fields/file-field :: file-field(${field})}"></div>
-                <div th:case="'SELECT'" th:insert="~{tailwind/forms/vertical/fields/select-field :: select-field(${field})}"></div>
-                <div th:case="'CHECKBOX'" th:insert="~{tailwind/forms/vertical/fields/checkbox-field :: checkbox-field(${field})}"></div>
-                <div th:case="'PHONE'" th:insert="~{tailwind/forms/vertical/fields/phone-field :: phone-field(${field})}"></div>
-                <div th:case="'URL'" th:insert="~{tailwind/forms/vertical/fields/url-field :: url-field(${field})}"></div>
-                <div th:case="'TEXTAREA'" th:insert="~{tailwind/forms/vertical/fields/textarea-field :: textarea-field(${field})}"></div>
-                <div th:case="'RADIO'" th:insert="~{tailwind/forms/vertical/fields/radio-field :: radio-field(${field})}"></div>
-                <div th:case="'NUMBER'" th:insert="~{tailwind/forms/vertical/fields/number-field :: number-field(${field})}"></div>
-                <div th:case="'EMAIL'" th:insert="~{tailwind/forms/vertical/fields/email-field :: email-field(${field})}"></div>
-                <div th:case="'PASSWORD'" th:insert="~{tailwind/forms/vertical/fields/password-field :: password-field(${field})}"></div>
-                <div th:case="'DATE'" th:insert="~{tailwind/forms/vertical/fields/date-field :: date-field(${field})}"></div>
-                <div th:case="'DATETIME_LOCAL'" th:insert="~{tailwind/forms/vertical/fields/datetime-field :: datetime-field(${field})}"></div>
-                <div th:case="'TIME'" th:insert="~{tailwind/forms/vertical/fields/time-field :: time-field(${field})}"></div>
-                <div th:case="'RANGE'" th:insert="~{tailwind/forms/vertical/fields/range-field :: range-field(${field})}"></div>
-                <div th:case="'COLOR'" th:insert="~{tailwind/forms/vertical/fields/color-field :: color-field(${field})}"></div>
-                <div th:case="'HIDDEN'" th:insert="~{tailwind/forms/vertical/fields/hidden-field :: hidden-field(${field})}"></div>
-            </div>
+                    <div th:remove="tag" th:switch="${field.type.name()}">
+                        <div th:case="'TEXT'" th:insert="~{tailwind/forms/vertical/fields/text-field :: text-field(${field})}"></div>
+                        <div th:case="'FILE'" th:insert="~{tailwind/forms/vertical/fields/file-field :: file-field(${field})}"></div>
+                        <div th:case="'SELECT'" th:insert="~{tailwind/forms/vertical/fields/select-field :: select-field(${field})}"></div>
+                        <div th:case="'CHECKBOX'" th:insert="~{tailwind/forms/vertical/fields/checkbox-field :: checkbox-field(${field})}"></div>
+                        <div th:case="'PHONE'" th:insert="~{tailwind/forms/vertical/fields/phone-field :: phone-field(${field})}"></div>
+                        <div th:case="'URL'" th:insert="~{tailwind/forms/vertical/fields/url-field :: url-field(${field})}"></div>
+                        <div th:case="'TEXTAREA'" th:insert="~{tailwind/forms/vertical/fields/textarea-field :: textarea-field(${field})}"></div>
+                        <div th:case="'RADIO'" th:insert="~{tailwind/forms/vertical/fields/radio-field :: radio-field(${field})}"></div>
+                        <div th:case="'NUMBER'" th:insert="~{tailwind/forms/vertical/fields/number-field :: number-field(${field})}"></div>
+                        <div th:case="'EMAIL'" th:insert="~{tailwind/forms/vertical/fields/email-field :: email-field(${field})}"></div>
+                        <div th:case="'PASSWORD'" th:insert="~{tailwind/forms/vertical/fields/password-field :: password-field(${field})}"></div>
+                        <div th:case="'DATE'" th:insert="~{tailwind/forms/vertical/fields/date-field :: date-field(${field})}"></div>
+                        <div th:case="'DATETIME_LOCAL'" th:insert="~{tailwind/forms/vertical/fields/datetime-field :: datetime-field(${field})}"></div>
+                        <div th:case="'TIME'" th:insert="~{tailwind/forms/vertical/fields/time-field :: time-field(${field})}"></div>
+                        <div th:case="'RANGE'" th:insert="~{tailwind/forms/vertical/fields/range-field :: range-field(${field})}"></div>
+                        <div th:case="'COLOR'" th:insert="~{tailwind/forms/vertical/fields/color-field :: color-field(${field})}"></div>
+                        <div th:case="'HIDDEN'" th:insert="~{tailwind/forms/vertical/fields/hidden-field :: hidden-field(${field})}"></div>
+                    </div>
 
-        </div>
+                </div>
+            </fieldset>
+        </th:block>
 
             <!-- Submit Button -->
             <div class="pt-4">

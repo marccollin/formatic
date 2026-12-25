@@ -78,9 +78,6 @@ class DefaultJsonFormExporterTest {
     @Test
     void rejectsUnsupportedPresentationRatherThanDiscardingIt() {
         var field = field("name", FormFieldType.TEXT, FormDataType.STRING);
-        field.setGroup("Contact");
-        assertFailure(field, "group");
-        field.setGroup("");
         field.setDisplayCondition("enabled");
         assertFailure(field, "displayCondition");
         field.setDisplayCondition("");
@@ -154,5 +151,38 @@ class DefaultJsonFormExporterTest {
                 .isEqualTo("{\"path\":\"payment\",\"operator\":\"in\",\"values\":[\"visa\",\"cash\"]}");
         assertThat(ui.at("/fields/2/displayCondition").toString())
                 .isEqualTo("{\"path\":\"cardHolder\",\"operator\":\"absent\"}");
+    }
+
+    @Test
+    void exportsFieldGroupsInFormOrder() {
+        var name = field("name", FormFieldType.TEXT, FormDataType.STRING);
+        var street = field("address.street", FormFieldType.TEXT, FormDataType.STRING);
+        street.setGroup("address");
+        street.setGroupLegend("Address");
+        var city = field("address.city", FormFieldType.TEXT, FormDataType.STRING);
+        city.setGroup("address");
+        city.setGroupLegend("Address");
+        var note = field("note", FormFieldType.TEXT, FormDataType.STRING);
+        note.setGroup("extra");
+
+        var ui = exporter.export(new FormDefinition(null, List.of(name, street, city, note))).ui();
+        assertThat(ui.get("groups").toString())
+                .isEqualTo("[{\"name\":\"address\",\"legend\":\"Address\"},{\"name\":\"extra\"}]");
+        assertThat(ui.at("/fields/0").has("group")).isFalse();
+        assertThat(ui.at("/fields/1/group").asText()).isEqualTo("address");
+        assertThat(ui.at("/fields/3/group").asText()).isEqualTo("extra");
+        assertThat(exporter.export(new FormDefinition(null, List.of(name))).ui().has("groups")).isFalse();
+    }
+
+    @Test
+    void rejectsSplitFieldGroups() {
+        var street = field("street", FormFieldType.TEXT, FormDataType.STRING);
+        street.setGroup("address");
+        var name = field("name", FormFieldType.TEXT, FormDataType.STRING);
+        var city = field("city", FormFieldType.TEXT, FormDataType.STRING);
+        city.setGroup("address");
+        assertThatThrownBy(() -> exporter.export(new FormDefinition(null, List.of(street, name, city))))
+                .isInstanceOf(JsonSchemaExportException.class)
+                .hasMessageContaining("contiguous");
     }
 }

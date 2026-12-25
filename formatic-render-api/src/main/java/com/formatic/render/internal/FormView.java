@@ -10,7 +10,11 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
 
 /** Shared form-level rules for the bundled renderers. */
 public final class FormView {
@@ -48,6 +52,40 @@ public final class FormView {
         boolean conditional = fields.stream().anyMatch(field ->
                 field.getDisplayCondition() != null && !field.getDisplayCondition().isEmpty());
         return conditional ? DISPLAY_CONDITION_SCRIPT : null;
+    }
+
+    /**
+     * The form's fields as views, cut into sections: each field group, and each run of
+     * ungrouped fields. Groups are contiguous (checked when metadata is built).
+     */
+    public static List<FieldSection<FieldView>> viewSections(FormRenderModel form) {
+        return sections(form.fields().stream().map(field -> new FieldView(field, form.texts())).toList(),
+                FieldView::metadata);
+    }
+
+    /** Same as {@link #viewSections(FormRenderModel)} for a list of field metadata. */
+    public static List<FieldSection<FormFieldMetadata>> sections(List<FormFieldMetadata> fields) {
+        return sections(fields, Function.identity());
+    }
+
+    private static <T> List<FieldSection<T>> sections(List<T> items, Function<T, FormFieldMetadata> metadata) {
+        List<FieldSection<T>> result = new ArrayList<>();
+        List<T> current = new ArrayList<>();
+        FormFieldMetadata first = null;
+        for (T item : items) {
+            FormFieldMetadata field = metadata.apply(item);
+            if (first != null && !Objects.equals(first.getGroup(), field.getGroup())) {
+                result.add(new FieldSection<>(first.getGroup(), first.getGroupLegend(), current));
+                current = new ArrayList<>();
+                first = null;
+            }
+            if (first == null) first = field;
+            current.add(item);
+        }
+        if (first != null) {
+            result.add(new FieldSection<>(first.getGroup(), first.getGroupLegend(), current));
+        }
+        return result;
     }
 
     static String loadScript(String name) {

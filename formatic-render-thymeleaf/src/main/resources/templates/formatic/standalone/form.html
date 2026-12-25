@@ -7,7 +7,15 @@
     </ul>
     <input th:each="hidden : ${form.hiddenFields()}" type="hidden" th:name="${hidden.key}" th:value="${hidden.value}">
     <div th:class="${style.fieldsGrid()}" th:remove="${style.fieldsGrid() == null ? 'tag' : 'none'}">
-        <th:block th:each="view : ${fields}" th:insert="~{templates/formatic/standalone/field.html :: field(${view}, ${style})}"></th:block>
+        <th:block th:each="section : ${sections}">
+            <fieldset th:if="${section.grouped()}" th:class="${style.groupClass()}" th:data-formatic-group="${section.group()}">
+                <legend th:if="${section.legend() != null}" th:class="${style.groupLegendClass()}" th:text="${section.legend()}"></legend>
+                <div th:class="${style.groupGrid()}" th:remove="${style.groupGrid() == null ? 'tag' : 'none'}">
+                    <th:block th:each="view : ${section.fields()}" th:insert="~{templates/formatic/standalone/field.html :: field(${view}, ${style})}"></th:block>
+                </div>
+            </fieldset>
+            <th:block th:unless="${section.grouped()}" th:each="view : ${section.fields()}" th:insert="~{templates/formatic/standalone/field.html :: field(${view}, ${style})}"></th:block>
+        </th:block>
         <div th:class="${style.submitWrapper()}"><button th:class="${style.submitClass()}" type="submit" th:text="${form.texts().submit()}"></button></div>
     </div>
     <script th:if="${dependentSelectScript != null}" th:utext="${dependentSelectScript}"></script>

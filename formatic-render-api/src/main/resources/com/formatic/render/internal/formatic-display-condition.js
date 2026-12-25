@@ -85,8 +85,27 @@
       });
       if (!changed) break;
     }
+    refreshGroups(form);
     // Lets dependent selects refilter when their master is shown or hidden.
     if (anyChange) form.dispatchEvent(new CustomEvent("formatic:visibility"));
+  }
+
+  // Hides a field group (fieldset) while every field it contains is hidden by its condition.
+  function refreshGroups(form) {
+    Array.prototype.forEach.call(form.querySelectorAll("[data-formatic-group]"), function (group) {
+      if (group.closest("form") !== form) return;
+      var controls = Array.prototype.filter.call(group.querySelectorAll(CONTROLS),
+        function (control) { return control.type !== "hidden"; });
+      if (!controls.length) return;
+      var allHidden = controls.every(function (control) {
+        var wrapper = control.closest("[data-formatic-display-condition]");
+        return wrapper !== null && group.contains(wrapper) && wrapper.style.display === "none";
+      });
+      if (!group.hasAttribute("data-formatic-display")) {
+        group.setAttribute("data-formatic-display", group.style.display);
+      }
+      group.style.display = allHidden ? "none" : group.getAttribute("data-formatic-display");
+    });
   }
 
   Array.prototype.forEach.call(document.querySelectorAll("form"), function (form) {

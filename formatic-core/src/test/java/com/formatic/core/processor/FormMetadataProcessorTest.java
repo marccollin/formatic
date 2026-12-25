@@ -52,8 +52,9 @@ class FormMetadataProcessorTest {
         Files.writeString(source, """
                 package fixture;
                 import com.formatic.core.annotation.*;
+                @Form(groups = @FieldGroup(name = "main", legend = "Main"))
                 public class Customer {
-                    @TextInput private String name;
+                    @TextInput(group = "main") private String name;
                     @NestedForm private Address billing;
                     @NestedForm private Address shipping;
                     public static class Address {
@@ -106,6 +107,11 @@ class FormMetadataProcessorTest {
                     .filteredOn(field -> field.getName().equals("shipping.cardHolder"))
                     .singleElement().extracting(FormFieldMetadata::getDisplayCondition)
                     .isEqualTo("shipping.payment=visa");
+            assertThat(((FormFieldMetadata) original.get(0)).getGroup()).isEqualTo("main");
+            var generatedName = new CompileTimeFormFieldMetadataBuilder(null,
+                    new ReflectionFormFieldMetadataBuilder(List.of(new TextInputHandler())), FieldIdStyle.DOT)
+                    .buildMetadata(type).get(0);
+            assertThat(generatedName.getGroupLegend()).isEqualTo("Main");
         }
     }
 
@@ -126,7 +132,31 @@ class FormMetadataProcessorTest {
         compile(source, false);
     }
 
+    @Test
+    void rejectsInvalidGroupNamesAtCompileTime() throws Exception {
+        Path source = temporaryDirectory.resolve("Invalid.java");
+        Files.writeString(source, """
+                package fixture;
+                import com.formatic.core.annotation.*;
+                public class Invalid { @TextInput(group = "1bad") private String text; }
+                """);
+        assertThat(compileDiagnostics(source)).contains("fixture.Invalid.text: invalid group name '1bad'");
+    }
+
     private void compile(Path source, boolean expectedSuccess) throws Exception {
+        if (expectedSuccess) {
+            compileDiagnostics(source, true);
+        } else {
+            assertThat(compileDiagnostics(source)).contains("@NestedForm");
+        }
+    }
+
+    /** Compiles a source that must fail and returns its diagnostics. */
+    private String compileDiagnostics(Path source) throws Exception {
+        return compileDiagnostics(source, false);
+    }
+
+    private String compileDiagnostics(Path source, boolean expectedSuccess) throws Exception {
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
         Path coreClasses = Path.of(TextareaInput.class.getProtectionDomain().getCodeSource().getLocation().toURI());
@@ -136,9 +166,7 @@ class FormMetadataProcessorTest {
                             "-s", temporaryDirectory.toString()), null, manager.getJavaFileObjects(source.toFile()));
             task.setProcessors(List.of(new FormMetadataProcessor()));
             assertThat(task.call()).as("Compiler diagnostics: %s", diagnostics.getDiagnostics()).isEqualTo(expectedSuccess);
-            if (!expectedSuccess) {
-                assertThat(diagnostics.getDiagnostics().toString()).contains("@NestedForm");
-            }
+            return diagnostics.getDiagnostics().toString();
         }
     }
 
