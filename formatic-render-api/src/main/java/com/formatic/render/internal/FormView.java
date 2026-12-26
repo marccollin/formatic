@@ -2,6 +2,7 @@ package com.formatic.render.internal;
 
 import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FormFieldType;
+import com.formatic.core.form.FormSubmitLabels;
 import com.formatic.render.FormRenderModel;
 import com.formatic.render.RenderField;
 
@@ -86,6 +87,25 @@ public final class FormView {
             result.add(new FieldSection<>(first.getGroup(), first.getGroupLegend(), current));
         }
         return result;
+    }
+
+    /**
+     * The message key of the bound object's {@code @Form(submitLabel = "#{key}")}, or
+     * {@code null} when it declares none or a plain-text label. For templates that resolve
+     * messages themselves.
+     */
+    public static String submitKey(Object formData) {
+        return formData == null ? null
+                : FormSubmitLabels.find(formData.getClass()).map(FormSubmitLabels::key).orElse(null);
+    }
+
+    /**
+     * The bound object's plain-text {@code @Form(submitLabel = ...)}, or {@code null} when it
+     * declares none or a message key.
+     */
+    public static String submitText(Object formData) {
+        return formData == null ? null : FormSubmitLabels.find(formData.getClass())
+                .filter(label -> FormSubmitLabels.key(label) == null).orElse(null);
     }
 
     static String loadScript(String name) {

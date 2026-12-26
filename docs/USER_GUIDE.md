@@ -874,7 +874,8 @@ a value for a hidden field, so check sensitive combinations in the application.
 ### Form settings and field groups
 
 Form-level settings live in one class-level annotation, `@Form`: its `title`,
-and the legends of its field groups. A field joins a group with the `group`
+the label of its submit button (`submitLabel`), and the legends of its field
+groups. A field joins a group with the `group`
 attribute that every input annotation has:
 
 ```java
@@ -929,6 +930,30 @@ The bundled Thymeleaf starter templates, the standalone Thymeleaf, JTE, and
 Pebble renderers, and the hybrid page render groups with each CSS library's
 styling. The neutral JSON UI contract exports them; the RJSF adapter ignores
 them and renders the fields flat (see [JSON support](JSON_SUPPORT.md)).
+
+#### Submit button label
+
+`submitLabel` replaces the submit button's label for this form only:
+
+```java
+@Form(title = "Customer details", submitLabel = "#{customer.save}")
+public class CustomerForm { ... }
+```
+
+- Plain text is used as is (and escaped); a `#{key}` is resolved like field
+  labels, for the request locale.
+- Empty (the default) keeps the application-wide label: the `formatic.submit`
+  message, else `Submit` (see
+  [Texts written by the bundled templates](#texts-written-by-the-bundled-templates)).
+  A key without a message also falls back to that label; Formatic logs a warning.
+- Only the root form's `@Form` counts: `submitLabel` on a `@NestedForm` DTO is
+  ignored.
+
+The starter's Thymeleaf templates read it from the `formData` model attribute,
+and `SpringFormRenderModels.fromBinding(...)` from the bound object, so a Spring
+MVC controller needs no change. Without Spring, pass the form class:
+`FormTexts.resolveBundle(CustomerForm.class, locale, "messages")` or
+`FormTexts.resolve(CustomerForm.class, locale, lookup)`.
 
 `@FormTitle` is deprecated: use `@Form(title = ...)`. It still works until it
 is removed, but a class cannot declare both. `@FormaticValidated` stays a
@@ -1234,7 +1259,8 @@ own. Every engine reads the same keys from the same files:
   bundle, and `FormTexts.resolve(locale, lookup)` accepts the same
   `(key, locale) -> Optional<String>` lookup as `FormFieldLabels.resolve(...)`.
   Pass the result as the last argument of `FormRenderModel`; the shorter
-  constructors use the English defaults.
+  constructors use the English defaults. Overloads taking the form class also
+  apply its [`@Form(submitLabel = ...)`](#submit-button-label).
 
 The starter's page templates also take their `<title>` from the `formName` model
 attribute and their `lang` attribute from the request locale.

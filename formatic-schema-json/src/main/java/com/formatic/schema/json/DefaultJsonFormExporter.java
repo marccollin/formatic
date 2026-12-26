@@ -19,6 +19,9 @@ public final class DefaultJsonFormExporter {
         Objects.requireNonNull(form, "form");
         ObjectNode schema = new DefaultJsonSchemaExporter().export(form);
         ObjectNode ui = JsonNodeFactory.instance.objectNode().put("version", 1);
+        if (form.submitLabel() != null && !form.submitLabel().isBlank()) {
+            ui.put("submitLabel", form.submitLabel());
+        }
         exportGroups(form, ui);
         var fields = ui.putArray("fields");
         for (FormFieldMetadata field : form.fields()) {

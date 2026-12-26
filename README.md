@@ -14,6 +14,7 @@
 - Support text, date/time, range, color, choice, checkbox, file, and other common input types.
 - Fill choices with static values or dynamic option providers, and link selects in a master-detail relationship with `dependsOn` (province → city).
 - Group related fields in a `<fieldset>` with a legend (`group` attribute and `@Form(groups = @FieldGroup(...))`).
+- Set a per-form submit button label with `@Form(submitLabel = ...)`, plain text or a `#{key}` message.
 - Show or hide fields with `displayCondition` (for example `displayCondition = "paymentMethod=visa"`); hidden fields are neither submitted nor validated.
 - Render HTML with your choice of template engine:
   - **Thymeleaf**: Spring Boot starter for Spring MVC, or a standalone renderer without Spring.

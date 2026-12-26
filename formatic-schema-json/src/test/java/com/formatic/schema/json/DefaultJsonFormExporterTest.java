@@ -116,6 +116,14 @@ class DefaultJsonFormExporterTest {
         assertThat(result.ui().path("version").intValue()).isEqualTo(1);
         assertThat(result.ui().path("fields").isArray()).isTrue();
         assertThat(result.ui().path("fields").isEmpty()).isTrue();
+        assertThat(result.ui().has("submitLabel")).isFalse();
+    }
+
+    @Test
+    void exportsTheSubmitLabelWhenGiven() {
+        var result = exporter.export(new FormDefinition(null, List.of(), "Place order"));
+        assertThat(result.ui().path("submitLabel").asText()).isEqualTo("Place order");
+        assertThat(exporter.export(new FormDefinition(null, List.of(), " ")).ui().has("submitLabel")).isFalse();
     }
 
     private void assertWidget(FormFieldMetadata field, String widget) {

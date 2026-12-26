@@ -46,6 +46,18 @@ var title = FormTitleResolver.find(Contact.class).orElse("Contact");
 var definition = new FormDefinition(title, builder.buildMetadata(Contact.class));
 ```
 
+A third, optional argument carries the submit button label. Resolve a
+`@Form(submitLabel = ...)` first, since a `#{key}` is exported as given:
+
+```java
+var submitLabel = FormTexts.resolveBundle(Contact.class, locale, "messages").submit();
+var definition = new FormDefinition(title, fields, submitLabel);
+```
+
+`FormTexts` comes from `formatic-render-api`; `FormSubmitLabels.resolve(...)` in
+`formatic-core` returns only the per-form label, empty when there is none.
+A null or blank submit label is not exported.
+
 `FormTitleResolver` treats a missing or blank annotation as absent. The
 constructor itself does not inspect the class; callers can still pass a
 context-specific title directly.
@@ -407,6 +419,8 @@ Version 1 rules:
 - Types, required rules, bounds, choices/labels, and defaults remain in
   `schema`. Choices use `oneOf` on the property or array items. UI does not
   duplicate these validation rules.
+- The top-level `submitLabel` is present only when the definition has one: the
+  submit button's plain-text label.
 - `group` is present only for fields of a field group: the group name. The
   top-level `groups` array, present only when the form has groups, lists each
   group once, in form order, as `{"name": "address", "legend": "Address"}`;
@@ -548,7 +562,8 @@ property declared in an `if`/`then` branch only while the branch applies, and
 requires it only then. A conditional field keeps its name and position in
 `ui:order`; RJSF skips order entries absent from the resolved schema. Its other
 `ui:` options stay at its path. Field groups are ignored: RJSF has no fieldset
-for sibling fields, so the form renders flat. Option groups, disabled options,
+for sibling fields, so the form renders flat. A submit label is exported as
+`"ui:submitButtonOptions": {"submitText": "..."}` at the root. Option groups, disabled options,
 and selected option flags are rejected. Supply explicit typed/legacy defaults rather than selected
 flags. `cols` and `wrap` are not supported; textarea rows are supported. HTML-only
 CSS and raw attributes remain intentionally excluded.

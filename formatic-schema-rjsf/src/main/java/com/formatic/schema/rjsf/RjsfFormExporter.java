@@ -19,6 +19,9 @@ public final class RjsfFormExporter {
         Objects.requireNonNull(form, "form");
         ObjectNode schema = new DefaultJsonSchemaExporter().export(form);
         ObjectNode ui = JsonNodeFactory.instance.objectNode();
+        if (form.submitLabel() != null && !form.submitLabel().isBlank()) {
+            ui.putObject("ui:submitButtonOptions").put("submitText", form.submitLabel());
+        }
         for (FormFieldMetadata field : form.fields()) {
             validatePresentation(field);
             String[] segments = field.getName().split("\\.");

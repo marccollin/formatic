@@ -17,6 +17,11 @@ public final class SpringFormTexts {
         return FormTexts.resolve(locale, lookup(messages));
     }
 
+    /** Resolve one form's texts, with its {@code @Form(submitLabel = ...)} when declared. */
+    public static FormTexts resolve(Class<?> formClass, MessageSource messages, Locale locale) {
+        return FormTexts.resolve(formClass, locale, lookup(messages));
+    }
+
     /** The MessageSource lookup shared by labels and texts; a missing key gives empty. */
     static BiFunction<String, Locale, Optional<String>> lookup(MessageSource messages) {
         Objects.requireNonNull(messages, "messages");

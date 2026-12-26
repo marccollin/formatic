@@ -48,7 +48,8 @@
                 </div>
             </fieldset>
         </th:block>
-        <button class="btn btn-primary" type="submit" th:text="${#messages.msgOrNull('formatic.submit') ?: 'Submit'}">Submit</button>
+        <button class="btn btn-primary" type="submit" th:with="submitKey=${T(com.formatic.render.internal.FormView).submitKey(formData)}"
+                th:text="${(submitKey != null ? #messages.msgOrNull(submitKey) : T(com.formatic.render.internal.FormView).submitText(formData)) ?: #messages.msgOrNull('formatic.submit') ?: 'Submit'}">Submit</button>
         <th:block th:with="dependentSelectScript=${T(com.formatic.render.internal.FormView).dependentSelectScript(fields)}">
             <script th:if="${dependentSelectScript != null}" th:utext="${dependentSelectScript}"></script>
         </th:block>

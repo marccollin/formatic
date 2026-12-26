@@ -86,7 +86,7 @@ class CustomerRenderControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(">Rue</")))
                 .andExpect(content().string(matchesPattern("(?s).*data-formatic-group=\"address\">\\s*<legend[^>]*>Adresse</legend>.*")))
-                .andExpect(content().string(containsString(">Envoyer</button>")))
+                .andExpect(content().string(containsString(">Enregistrer</button>")))
                 .andExpect(content().string(not(containsString("#{customer.street}"))));
         mvc.perform(post("/{engine}/customer", engine).locale(Locale.FRENCH)
                         .param("name", "Customer").param("address.street", ""))
@@ -97,7 +97,7 @@ class CustomerRenderControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(">Street</")))
                 .andExpect(content().string(matchesPattern("(?s).*<legend[^>]*>Address</legend>.*")))
-                .andExpect(content().string(containsString(">Submit</button>")));
+                .andExpect(content().string(containsString(">Save</button>")));
     }
 
     @ParameterizedTest
