@@ -1,5 +1,6 @@
 package com.formatic.example;
 
+import com.formatic.core.annotation.Form;
 import com.formatic.core.form.SelectRadioOption;
 import com.formatic.core.form.FormFieldType;
 import com.formatic.core.form.FormFieldMetadata;
@@ -19,6 +20,7 @@ import com.formatic.core.form.ConstraintValidationException;
 import com.formatic.example.controller.FormaticController;
 import com.formatic.example.controller.FormaticRestController;
 import com.formatic.example.controller.UserFormController;
+import com.formatic.example.dto.CustomerForm;
 import com.formatic.example.dto.Editor;
 import com.formatic.example.dto.User;
 import com.formatic.example.service.EditorService;
@@ -205,6 +207,53 @@ class FormaticControllerIntegrationTest {
                     .andReturn().getResponse().getContentAsString();
             assertGroupedAddress(html, locale == Locale.FRENCH ? "Adresse" : "Address");
         }
+    }
+
+    /** A form with a plain-text submit label, for the starter templates. */
+    @Form(submitLabel = "Place <order>")
+    public static class PlainLabelForm {
+        private String name;
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"BOOTSTRAP,VERTICAL", "BOOTSTRAP,HORIZONTAL", "BULMA,VERTICAL", "BULMA,HORIZONTAL",
+            "TAILWIND,VERTICAL", "TAILWIND,HORIZONTAL"})
+    void starterTemplatesUseThePerFormSubmitLabel(String cssLibrary, String layout) throws Exception {
+        var name = new FormFieldMetadata("name", FormFieldType.TEXT, "Name", 1);
+        when(reflectionBuilder.buildMetadata(CustomerForm.class)).thenReturn(List.of(name));
+        when(reflectionBuilder.buildMetadata(PlainLabelForm.class)).thenReturn(List.of(name));
+        for (var expected : List.of(
+                new Object[]{CustomerForm.class, Locale.FRENCH, "Enregistrer"},
+                new Object[]{CustomerForm.class, Locale.ENGLISH, "Save"},
+                new Object[]{PlainLabelForm.class, Locale.FRENCH, "Place &lt;order&gt;"})) {
+            mockMvc.perform(get("/form").locale((Locale) expected[1])
+                            .param("class", ((Class<?>) expected[0]).getName())
+                            .param("cssLibrary", cssLibrary)
+                            .param("formLayout", layout)
+                            .param("mode", "REFLECTION"))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(matchesPattern(
+                            "(?s).*type=\"submit\"[^>]*>" + expected[2] + "</button>.*")))
+                    .andExpect(content().string(not(containsString("#{customer.save}"))));
+        }
+    }
+
+    @Test
+    void hybridPageUsesThePerFormSubmitLabel() throws Exception {
+        var name = new FormFieldMetadata("name", FormFieldType.TEXT, "Name", 1);
+        when(reflectionBuilder.buildMetadata(CustomerForm.class)).thenReturn(List.of(name));
+        mockMvc.perform(get("/formhybrid/1").locale(Locale.FRENCH)
+                        .param("class", CustomerForm.class.getName()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(matchesPattern("(?s).*type=\"submit\"[^>]*>Enregistrer</button>.*")));
     }
 
     @Test

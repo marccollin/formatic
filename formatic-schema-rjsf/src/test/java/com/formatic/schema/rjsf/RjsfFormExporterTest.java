@@ -191,4 +191,13 @@ class RjsfFormExporterTest {
         assertThat(result.uiSchema().toString()).doesNotContain("address", "Address");
         assertThat(result.schema().toString()).doesNotContain("address", "Address");
     }
+
+    @Test
+    void exportsTheSubmitLabelAsSubmitButtonOptions() {
+        var name = field("name", FormFieldType.TEXT, FormDataType.STRING);
+        var result = exporter.export(new FormDefinition(null, List.of(name), "Place order"));
+        assertThat(result.uiSchema().at("/ui:submitButtonOptions/submitText").asText()).isEqualTo("Place order");
+        assertThat(exporter.export(new FormDefinition(null, List.of(name))).uiSchema()
+                .has("ui:submitButtonOptions")).isFalse();
+    }
 }

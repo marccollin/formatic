@@ -7,7 +7,7 @@ import com.formatic.core.annotation.TextInput;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 
-@Form(title = "Customer details",
+@Form(title = "Customer details", submitLabel = "#{customer.save}",
         groups = @FieldGroup(name = "address", legend = "#{customer.address}"))
 public class CustomerForm {
     @TextInput(label = "Customer name", required = true)

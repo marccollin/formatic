@@ -35,7 +35,7 @@ public final class FormFieldLabels {
         }).toList();
     }
 
-    private static boolean isKey(String text) {
+    static boolean isKey(String text) {
         return text != null && text.startsWith("#{") && text.endsWith("}") && text.length() > 3;
     }
 

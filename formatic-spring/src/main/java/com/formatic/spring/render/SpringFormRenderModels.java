@@ -20,7 +20,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-/** Bridges Spring MVC binding state to an engine-neutral render model. */
+/**
+ * Bridges Spring MVC binding state to an engine-neutral render model. The submit label
+ * comes from the bound object's {@code @Form(submitLabel = ...)}, else the application-wide one.
+ */
 public final class SpringFormRenderModels {
     private SpringFormRenderModels() {}
 
@@ -33,8 +36,10 @@ public final class SpringFormRenderModels {
                     .map(error -> messages.getMessage(error, locale)).toList());
         }).toList();
         var globalErrors = binding.getGlobalErrors().stream().map(error -> messages.getMessage(error, locale)).toList();
-        return new FormRenderModel(title, action, renderedFields, globalErrors, successMessage, hiddenFields,
-                SpringFormTexts.resolve(messages, locale));
+        var target = binding.getTarget();
+        var texts = target == null ? SpringFormTexts.resolve(messages, locale)
+                : SpringFormTexts.resolve(target.getClass(), messages, locale);
+        return new FormRenderModel(title, action, renderedFields, globalErrors, successMessage, hiddenFields, texts);
     }
 
     private static List<String> values(FormFieldMetadata field, BindingResult binding, List<FieldError> errors) {

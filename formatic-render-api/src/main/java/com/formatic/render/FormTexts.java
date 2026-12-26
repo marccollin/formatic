@@ -1,6 +1,7 @@
 package com.formatic.render;
 
 import com.formatic.core.form.FormMessages;
+import com.formatic.core.form.FormSubmitLabels;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -36,9 +37,26 @@ public record FormTexts(String submit, String emptyOption) {
                 message(messages, EMPTY_OPTION_KEY, locale, DEFAULT.emptyOption()));
     }
 
+    /**
+     * Resolve the texts for one form: its {@code @Form(submitLabel = ...)}, when declared and
+     * resolvable, replaces the application-wide submit label.
+     */
+    public static FormTexts resolve(Class<?> formClass, Locale locale,
+                                    BiFunction<String, Locale, Optional<String>> messages) {
+        FormTexts texts = resolve(locale, messages);
+        return FormSubmitLabels.resolve(formClass, locale, messages)
+                .map(label -> new FormTexts(label, texts.emptyOption()))
+                .orElse(texts);
+    }
+
     /** Resolve the texts from the application's standard Java resource bundle. */
     public static FormTexts resolveBundle(Locale locale, String baseName) {
         return resolve(locale, FormMessages.bundle(baseName));
+    }
+
+    /** Resolve one form's texts from the application's standard Java resource bundle. */
+    public static FormTexts resolveBundle(Class<?> formClass, Locale locale, String baseName) {
+        return resolve(formClass, locale, FormMessages.bundle(baseName));
     }
 
     private static String message(BiFunction<String, Locale, Optional<String>> messages, String key,
