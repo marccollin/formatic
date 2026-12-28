@@ -22,7 +22,11 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 public @interface Form {
-    /** The form title, or empty for none. Applications may resolve a {@code #{key}} title. */
+    /**
+     * The form title, as plain text or a {@code #{key}} message key, or empty for none.
+     * A key without a message gives no title. The starter templates prefer it to the
+     * {@code formName} model attribute.
+     */
     String title() default "";
 
     /**

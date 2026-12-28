@@ -1,7 +1,6 @@
 package com.formatic.example.controller;
 
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
-import com.formatic.core.form.FormTitleResolver;
 import com.formatic.example.dto.CustomerForm;
 import com.formatic.render.FormLayout;
 import com.formatic.render.FormRenderer;
@@ -12,6 +11,7 @@ import com.formatic.render.thymeleaf.ThymeleafFormRenderer;
 import com.formatic.spring.config.FormaticProperties;
 import com.formatic.spring.render.FormRendererViewResolver;
 import com.formatic.spring.render.SpringFormRenderModels;
+import com.formatic.spring.render.SpringFormTexts;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.context.MessageSource;
@@ -69,7 +69,7 @@ public class CustomerRenderController {
         String path = request.getContextPath() + "/" + style.engine() + "/customer";
         String action = style.theme() == FormTheme.BOOTSTRAP && style.layout() == FormLayout.VERTICAL
                 ? path : path + "?theme=" + style.theme() + "&layout=" + style.layout();
-        var title = FormTitleResolver.find(CustomerForm.class).orElse("");
+        var title = SpringFormTexts.title(CustomerForm.class, messages, locale).orElse("");
         var form = SpringFormRenderModels.fromBinding(title,
                 action, metadata.buildMetadata(CustomerForm.class),
                 binding, messages, locale, success, Map.of());

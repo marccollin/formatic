@@ -87,6 +87,7 @@ class CustomerRenderControllerIntegrationTest {
                 .andExpect(content().string(containsString(">Rue</")))
                 .andExpect(content().string(matchesPattern("(?s).*data-formatic-group=\"address\">\\s*<legend[^>]*>Adresse</legend>.*")))
                 .andExpect(content().string(containsString(">Enregistrer</button>")))
+                .andExpect(content().string(containsString(">Détails du client</")))
                 .andExpect(content().string(not(containsString("#{customer.street}"))));
         mvc.perform(post("/{engine}/customer", engine).locale(Locale.FRENCH)
                         .param("name", "Customer").param("address.street", ""))

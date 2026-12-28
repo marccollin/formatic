@@ -41,6 +41,10 @@ class FormTextsTest {
     static class TextForm {
     }
 
+    @Form(title = "#{order.title}")
+    static class KeyTitleForm {
+    }
+
     @Form(title = "No label")
     static class NoLabelForm {
     }
@@ -73,6 +77,15 @@ class FormTextsTest {
         assertThat(FormView.submitText(new NoLabelForm())).isNull();
         assertThat(FormView.submitKey(null)).isNull();
         assertThat(FormView.submitText(null)).isNull();
+
+        assertThat(FormView.titleKey(new KeyTitleForm())).isEqualTo("order.title");
+        assertThat(FormView.titleText(new KeyTitleForm())).isNull();
+        assertThat(FormView.titleKey(new NoLabelForm())).isNull();
+        assertThat(FormView.titleText(new NoLabelForm())).isEqualTo("No label");
+        assertThat(FormView.titleKey(new TextForm())).isNull();
+        assertThat(FormView.titleText(new TextForm())).isNull();
+        assertThat(FormView.titleKey(null)).isNull();
+        assertThat(FormView.titleText(null)).isNull();
     }
 
     @Test

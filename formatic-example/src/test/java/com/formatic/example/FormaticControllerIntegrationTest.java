@@ -152,7 +152,7 @@ class FormaticControllerIntegrationTest {
                         .param("mode", "REFLECTION"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("<html lang=\"fr\">")))
-                .andExpect(content().string(containsString("<title>Editor</title>")))
+                .andExpect(content().string(containsString("<title>Profil de l&#39;éditeur</title>")))
                 .andExpect(content().string(matchesPattern("(?s).*type=\"submit\"[^>]*>Envoyer</button>.*")))
                 .andExpect(content().string(containsString("<option value=\"\">Sélectionnez…</option>")))
                 .andExpect(content().string(not(containsString(">Submit<"))));
@@ -246,6 +246,47 @@ class FormaticControllerIntegrationTest {
         }
     }
 
+    /** A form with a plain-text title, for the starter templates. */
+    @Form(title = "Plain <title>")
+    public static class PlainTitleForm {
+        private String name;
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"BOOTSTRAP,VERTICAL", "BOOTSTRAP,HORIZONTAL", "BULMA,VERTICAL", "BULMA,HORIZONTAL",
+            "TAILWIND,VERTICAL", "TAILWIND,HORIZONTAL"})
+    void starterTemplatesPreferTheFormTitleToFormName(String cssLibrary, String layout) throws Exception {
+        var name = new FormFieldMetadata("name", FormFieldType.TEXT, "Name", 1);
+        when(reflectionBuilder.buildMetadata(Editor.class)).thenReturn(List.of(name));
+        when(reflectionBuilder.buildMetadata(PlainTitleForm.class)).thenReturn(List.of(name));
+        when(reflectionBuilder.buildMetadata(PlainLabelForm.class)).thenReturn(List.of(name));
+        for (var expected : List.of(
+                new Object[]{Editor.class, Locale.FRENCH, "Profil de l&#39;éditeur"},
+                new Object[]{Editor.class, Locale.ENGLISH, "Editor profile"},
+                new Object[]{PlainTitleForm.class, Locale.FRENCH, "Plain &lt;title&gt;"},
+                //No @Form title: the formName model attribute (the class name in this example).
+                new Object[]{PlainLabelForm.class, Locale.FRENCH, "PlainLabelForm"})) {
+            String html = mockMvc.perform(get("/form").locale((Locale) expected[1])
+                            .param("class", ((Class<?>) expected[0]).getName())
+                            .param("cssLibrary", cssLibrary)
+                            .param("formLayout", layout)
+                            .param("mode", "REFLECTION"))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(html).contains("<title>" + expected[2] + "</title>")
+                    .containsPattern("<h[12][^>]*>" + java.util.regex.Pattern.quote((String) expected[2]) + "</h[12]>")
+                    .doesNotContain("#{editor.title}");
+        }
+    }
+
     @Test
     void hybridPageUsesThePerFormSubmitLabel() throws Exception {
         var name = new FormFieldMetadata("name", FormFieldType.TEXT, "Name", 1);
@@ -267,13 +308,13 @@ class FormaticControllerIntegrationTest {
     }
 
     @Test
-    void hybridPageShowsTheFormNameAndLocalizedSubmit() throws Exception {
+    void hybridPageShowsTheFormTitleAndLocalizedSubmit() throws Exception {
         mockMvc.perform(get("/formhybrid/1").locale(Locale.FRENCH)
                         .param("class", Editor.class.getName()))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("<title>Editor</title>")))
-                .andExpect(content().string(containsString("<h2>Editor</h2>")))
-                .andExpect(content().string(not(containsString("Editeur"))))
+                .andExpect(content().string(containsString("<title>Profil de l&#39;éditeur</title>")))
+                .andExpect(content().string(containsString("<h2>Profil de l&#39;éditeur</h2>")))
+                .andExpect(content().string(not(containsString("#{editor.title}"))))
                 .andExpect(content().string(matchesPattern("(?s).*type=\"submit\"[^>]*>Envoyer</button>.*")));
     }
 
