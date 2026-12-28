@@ -246,6 +246,36 @@ class FormaticControllerIntegrationTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({"BOOTSTRAP,VERTICAL", "BOOTSTRAP,HORIZONTAL", "BULMA,VERTICAL", "BULMA,HORIZONTAL",
+            "TAILWIND,VERTICAL", "TAILWIND,HORIZONTAL"})
+    void starterTemplatesLocalizePlaceholdersTooltipsAndOptionLabels(String cssLibrary, String layout) throws Exception {
+        when(reflectionBuilder.buildMetadata(Editor.class)).thenReturn(List.of(
+                new TextInputHandler().handle(Editor.class.getDeclaredField("codePostal")),
+                new TextareaInputHandler().handle(Editor.class.getDeclaredField("comment")),
+                new CheckBoxHandler(null).handle(Editor.class.getDeclaredField("interest"))));
+        for (Locale locale : List.of(Locale.FRENCH, Locale.ENGLISH)) {
+            boolean french = locale == Locale.FRENCH;
+            String html = mockMvc.perform(get("/form").locale(locale)
+                            .param("class", Editor.class.getName())
+                            .param("cssLibrary", cssLibrary)
+                            .param("formLayout", layout)
+                            .param("mode", "REFLECTION"))
+                    .andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString();
+            //Test resources override the Bootstrap vertical text field (TemplateOverrideIntegrationTest).
+            if (!(cssLibrary.equals("BOOTSTRAP") && layout.equals("VERTICAL"))) {
+                assertThat(html).contains("title=\"" + (french ? "Entrez un code postal canadien valide (ex. : A1A 1A1)"
+                        : "Enter a valid Canadian postal code (e.g., A1A 1A1)") + "\"");
+            }
+            assertThat(html)
+                    .contains("placeholder=\"" + (french ? "Écrivez un commentaire…" : "Write a comment…") + "\"")
+                    .containsPattern(">\\s*" + (french ? "Musique" : "Music") + "\\s*<")
+                    .containsPattern(">\\s*" + (french ? "Lecture" : "Reading") + "\\s*<")
+                    .doesNotContain("#{editor.");
+        }
+    }
+
     /** A form with a plain-text title, for the starter templates. */
     @Form(title = "Plain <title>")
     public static class PlainTitleForm {

@@ -1225,8 +1225,24 @@ literal text:
 private String name;
 ```
 
+The same applies to a field's `placeholder`, its `title` tooltip, its help text
+and the labels of its options, including options returned by an
+`optionsProvider`:
+
+```java
+@TextareaInput(placeholder = "#{contact.comment.placeholder}")
+private String comment;
+
+@CheckboxInput(options = {"sport:#{contact.interest.sport}", "music:#{contact.interest.music}"})
+private List<String> interests;
+```
+
+When a message is missing, a label uses the capitalized last segment of the
+field name, an option label uses the option value, and a placeholder, tooltip or
+help text is left out. Each case is logged.
+
 For JTE, Pebble, or standalone Thymeleaf with Spring MVC,
-`SpringFormRenderModels.fromBinding(...)` resolves labels automatically using
+`SpringFormRenderModels.fromBinding(...)` resolves these texts automatically using
 the supplied `MessageSource` and request locale. For the existing Spring MVC
 Thymeleaf templates, localize the metadata before placing it in the model:
 
@@ -1290,8 +1306,7 @@ The starter's page templates also take their `<title>` from the form's
 [`@Form(title = ...)`](#form-title), else from the `formName` model attribute,
 and their `lang` attribute from the request locale.
 
-Help text, placeholders, and option labels are written by the application and
-are not translated by Formatic yet. To translate validation errors, use Bean Validation message
+To translate validation errors, use Bean Validation message
 keys as above. Spring Boot's
 default web locale resolution uses the request locale, commonly selected by the
 browser's `Accept-Language` header. You can verify a translation with a request
