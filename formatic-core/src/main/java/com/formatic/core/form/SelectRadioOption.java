@@ -30,6 +30,14 @@ public class SelectRadioOption {
         this.parent = parent;
     }
 
+    /** Copies every attribute of {@code source}. */
+    public SelectRadioOption(SelectRadioOption source) {
+        this(source.value, source.label, source.parent);
+        this.selected = source.selected;
+        this.disabled = source.disabled;
+        this.group = source.group;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
