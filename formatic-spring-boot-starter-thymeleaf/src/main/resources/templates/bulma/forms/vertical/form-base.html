@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title th:text="${formName}">Form</title>
+    <title th:with="titleKey=${T(com.formatic.render.internal.FormView).titleKey(formData)}" th:text="${(titleKey != null ? #messages.msgOrNull(titleKey) : T(com.formatic.render.internal.FormView).titleText(formData)) ?: formName}">Form</title>
     <link href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css" rel="stylesheet">
 </head>
 <body>
 <section class="section">
     <div class="container" th:fragment="Generic" th:remove="tag">
-        <h1 class="title" th:text="${formName}"></h1>
+        <h1 class="title" th:with="titleKey=${T(com.formatic.render.internal.FormView).titleKey(formData)}" th:text="${(titleKey != null ? #messages.msgOrNull(titleKey) : T(com.formatic.render.internal.FormView).titleText(formData)) ?: formName}"></h1>
         <div class="notification is-success" role="status" th:if="${formSuccess}" th:text="${formSuccess}"></div>
         <form method="post" th:object="${formData}"
               th:attr="enctype=${fields.?[type.name() == 'FILE'].isEmpty() ? null : 'multipart/form-data'}">

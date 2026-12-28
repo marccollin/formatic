@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title th:text="${formName}">Form</title>
+    <title th:with="titleKey=${T(com.formatic.render.internal.FormView).titleKey(formData)}" th:text="${(titleKey != null ? #messages.msgOrNull(titleKey) : T(com.formatic.render.internal.FormView).titleText(formData)) ?: formName}">Form</title>
 
     <!-- tailwind CSS -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -13,6 +13,9 @@
 
 <div class="container-md" th:fragment="Generic" th:remove="tag">
     <div class="max-w-2xl mx-auto bg-white shadow-lg rounded-lg p-8">
+        <h1 class="mb-6 text-2xl font-semibold text-gray-900" th:with="titleKey=${T(com.formatic.render.internal.FormView).titleKey(formData)}" th:text="${(titleKey != null ? #messages.msgOrNull(titleKey) : T(com.formatic.render.internal.FormView).titleText(formData)) ?: formName}"></h1>
+        <div class="mb-6 rounded-md bg-green-50 p-4 text-green-800" role="status"
+             th:if="${formSuccess}" th:text="${formSuccess}"></div>
         <form class="space-y-6" method="post" th:object="${formData}"
               th:attr="enctype=${fields.?[type.name() == 'FILE'].isEmpty() ? null : 'multipart/form-data'}">
 

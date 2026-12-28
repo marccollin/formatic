@@ -49,11 +49,13 @@ class CustomerSchemaControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ui.fields[1].label").value("Rue"))
                 .andExpect(jsonPath("$.ui.submitLabel").value("Enregistrer"))
+                .andExpect(jsonPath("$.schema.title").value("Détails du client"))
                 .andExpect(jsonPath("$.schema.properties.address.properties.street.title").value("Rue"));
         mvc.perform(get("/api/forms/customer").header("Accept-Language", "en"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ui.fields[1].label").value("Street"))
                 .andExpect(jsonPath("$.ui.submitLabel").value("Save"))
+                .andExpect(jsonPath("$.schema.title").value("Customer details"))
                 .andExpect(jsonPath("$.schema.properties.address.properties.street.title").value("Street"));
     }
 

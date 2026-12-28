@@ -83,6 +83,20 @@ class NestedFormBindingTest {
                 .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"address.street\"")));
     }
 
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"bootstrap/forms/vertical", "bootstrap/forms/horizontal",
+            "tailwind/forms/vertical", "tailwind/forms/horizontal", "bulma/forms/vertical", "bulma/forms/horizontal"})
+    void everyStarterTemplateShowsTheSuccessMessageAndTheTitle(String layout) throws Exception {
+        String html = mvc.perform(get("/nested-test").param("layout", layout)
+                        .param("style", FieldIdStyle.SNAKE_CASE.name()).param("success", "Saved <ok>"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(html).containsPattern("role=\"status\"[^>]*>Saved &lt;ok&gt;</div>")
+                .containsPattern("<h[12][^>]*>Customer</h[12]>");
+        assertThat(mvc.perform(get("/nested-test").param("layout", layout)
+                        .param("style", FieldIdStyle.SNAKE_CASE.name()))
+                .andReturn().getResponse().getContentAsString()).doesNotContain("role=\"status\"");
+    }
+
     @Configuration(proxyBeanMethods = false)
     @EnableAutoConfiguration(exclude = FormaticSpringAutoConfiguration.class)
     @EnableConfigurationProperties(FormaticProperties.class)
@@ -94,13 +108,17 @@ class NestedFormBindingTest {
     static class NestedController {
         @GetMapping("/nested-test")
         String form(@RequestParam String layout, @RequestParam FieldIdStyle style,
-                    @RequestParam(defaultValue = "false") boolean empty, Model model) {
+                    @RequestParam(defaultValue = "false") boolean empty,
+                    @RequestParam(defaultValue = "") String success, Model model) {
             Customer customer = new Customer();
             if (!empty) {
                 customer.setAddress(new Address());
                 customer.getAddress().setStreet("Main street");
             }
             model.addAttribute("formData", customer);
+            if (!success.isEmpty()) {
+                model.addAttribute("formSuccess", success);
+            }
             return render(layout, style, model);
         }
 

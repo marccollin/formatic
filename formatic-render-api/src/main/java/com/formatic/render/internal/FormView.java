@@ -3,6 +3,7 @@ package com.formatic.render.internal;
 import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FormFieldType;
 import com.formatic.core.form.FormSubmitLabels;
+import com.formatic.core.form.FormTitleResolver;
 import com.formatic.render.FormRenderModel;
 import com.formatic.render.RenderField;
 
@@ -106,6 +107,24 @@ public final class FormView {
     public static String submitText(Object formData) {
         return formData == null ? null : FormSubmitLabels.find(formData.getClass())
                 .filter(label -> FormSubmitLabels.key(label) == null).orElse(null);
+    }
+
+    /**
+     * The message key of the bound object's {@code @Form(title = "#{key}")}, or {@code null}
+     * when it declares none or a plain-text title. For templates that resolve messages themselves.
+     */
+    public static String titleKey(Object formData) {
+        return formData == null ? null
+                : FormTitleResolver.find(formData.getClass()).map(FormTitleResolver::key).orElse(null);
+    }
+
+    /**
+     * The bound object's plain-text {@code @Form(title = ...)}, or {@code null} when it
+     * declares none or a message key.
+     */
+    public static String titleText(Object formData) {
+        return formData == null ? null : FormTitleResolver.find(formData.getClass())
+                .filter(title -> FormTitleResolver.key(title) == null).orElse(null);
     }
 
     static String loadScript(String name) {

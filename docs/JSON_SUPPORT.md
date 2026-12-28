@@ -39,10 +39,11 @@ var definition = new FormDefinition("Contact", builder.buildMetadata(Contact.cla
 ```
 
 To use the title of a class-level `@Form(title = ...)` (or of the deprecated
-`@FormTitle`), resolve it when constructing the definition:
+`@FormTitle`), resolve it when constructing the definition. `resolve` and
+`resolveBundle` also translate a `#{key}` title, which `find` returns as declared:
 
 ```java
-var title = FormTitleResolver.find(Contact.class).orElse("Contact");
+var title = FormTitleResolver.resolveBundle(Contact.class, locale, "messages").orElse("Contact");
 var definition = new FormDefinition(title, builder.buildMetadata(Contact.class));
 ```
 
@@ -58,7 +59,8 @@ var definition = new FormDefinition(title, fields, submitLabel);
 `formatic-core` returns only the per-form label, empty when there is none.
 A null or blank submit label is not exported.
 
-`FormTitleResolver` treats a missing or blank annotation as absent. The
+`FormTitleResolver` treats a missing or blank annotation, and a key without a
+message, as absent. The
 constructor itself does not inspect the class; callers can still pass a
 context-specific title directly.
 

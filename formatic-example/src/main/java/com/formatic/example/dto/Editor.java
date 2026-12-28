@@ -8,7 +8,7 @@ import java.time.LocalTime;
 import java.util.List;
 
 
-@Form(groups = @FieldGroup(name = "address", legend = "#{editor.address}"))
+@Form(title = "#{editor.title}", groups = @FieldGroup(name = "address", legend = "#{editor.address}"))
 public class Editor {
 
     @HiddenInput

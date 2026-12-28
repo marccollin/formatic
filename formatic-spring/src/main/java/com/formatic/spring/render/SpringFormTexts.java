@@ -1,5 +1,6 @@
 package com.formatic.spring.render;
 
+import com.formatic.core.form.FormTitleResolver;
 import com.formatic.render.FormTexts;
 import org.springframework.context.MessageSource;
 
@@ -8,7 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 
-/** Resolves the bundled templates' texts through the application's Spring MessageSource. */
+/** Resolves the bundled templates' texts and form titles through the application's Spring MessageSource. */
 public final class SpringFormTexts {
     private SpringFormTexts() {
     }
@@ -20,6 +21,11 @@ public final class SpringFormTexts {
     /** Resolve one form's texts, with its {@code @Form(submitLabel = ...)} when declared. */
     public static FormTexts resolve(Class<?> formClass, MessageSource messages, Locale locale) {
         return FormTexts.resolve(formClass, locale, lookup(messages));
+    }
+
+    /** The form's {@code @Form(title = ...)} ready to display, or empty when it has none. */
+    public static Optional<String> title(Class<?> formClass, MessageSource messages, Locale locale) {
+        return FormTitleResolver.resolve(formClass, locale, lookup(messages));
     }
 
     /** The MessageSource lookup shared by labels and texts; a missing key gives empty. */

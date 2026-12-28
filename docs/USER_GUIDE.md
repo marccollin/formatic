@@ -472,7 +472,9 @@ public class ContactController {
 ```
 
 The bundled form views expect `fields` and `formData`; `formName` and
-`formSuccess` supply the optional heading and success message. Keep
+`formSuccess` supply the optional heading and success message. A
+[`@Form(title = ...)`](#form-title) on the form class takes precedence over
+`formName`. Keep
 `BindingResult` immediately after the validated model attribute and return the
 same view on errors so Thymeleaf can render the field errors. The example uses
 the default bytecode builder; you can inject `ReflectionFormFieldMetadataBuilder`
@@ -931,6 +933,28 @@ Pebble renderers, and the hybrid page render groups with each CSS library's
 styling. The neutral JSON UI contract exports them; the RJSF adapter ignores
 them and renders the fields flat (see [JSON support](JSON_SUPPORT.md)).
 
+#### Form title
+
+`title` is the form's heading, as plain text or a `#{key}` resolved for the
+request locale:
+
+```java
+@Form(title = "#{customer.title}")
+public class CustomerForm { ... }
+```
+
+- The starter's Thymeleaf templates use it for the page `<title>` and the
+  heading, reading it from the `formData` model attribute. Without a title, or
+  when the key has no message, they use the `formName` model attribute.
+- A key without a message gives no title, and Formatic logs a warning.
+- For JTE, Pebble, the standalone Thymeleaf renderer and JSON export, the
+  application passes the title itself: resolve it with
+  `SpringFormTexts.title(CustomerForm.class, messageSource, locale)` (Spring),
+  `FormTitleResolver.resolveBundle(CustomerForm.class, locale, "messages")` or
+  `FormTitleResolver.resolve(CustomerForm.class, locale, lookup)`. Each returns
+  an `Optional<String>`, empty when there is no title.
+  `FormTitleResolver.find(...)` returns the title as declared, unresolved.
+
 #### Submit button label
 
 `submitLabel` replaces the submit button's label for this form only:
@@ -1262,11 +1286,12 @@ own. Every engine reads the same keys from the same files:
   constructors use the English defaults. Overloads taking the form class also
   apply its [`@Form(submitLabel = ...)`](#submit-button-label).
 
-The starter's page templates also take their `<title>` from the `formName` model
-attribute and their `lang` attribute from the request locale.
+The starter's page templates also take their `<title>` from the form's
+[`@Form(title = ...)`](#form-title), else from the `formName` model attribute,
+and their `lang` attribute from the request locale.
 
-Help text, placeholders, option labels, and the form title are written by the
-application and are not translated by Formatic yet. To translate validation errors, use Bean Validation message
+Help text, placeholders, and option labels are written by the application and
+are not translated by Formatic yet. To translate validation errors, use Bean Validation message
 keys as above. Spring Boot's
 default web locale resolution uses the request locale, commonly selected by the
 browser's `Accept-Language` header. You can verify a translation with a request
@@ -1340,8 +1365,9 @@ For Spring MVC, call `SpringFormRenderModels.fromBinding(...)` with the form
 metadata, `BindingResult`, `MessageSource`, and request locale. The adapter keeps
 dotted field names and resolved validation errors, including errors on nested
 DTOs. To use the title of a class-level `@Form(title = ...)`, pass
-`FormTitleResolver.find(CustomerForm.class).orElse("Customer")` as the title;
-the adapter does not resolve it automatically. Pass a different title directly
+`SpringFormTexts.title(CustomerForm.class, messages, locale).orElse("Customer")`
+as the title, which also resolves a `#{key}`; the adapter does not read the
+title by itself. Pass a different title directly
 when the context requires an override. Pass the resulting model to a [named MVC view](#using-jte-or-pebble-as-spring-mvc-views),
 or render it directly as HTML. For CSRF-protected applications, supply the
 framework's token name and value through the model's `hiddenFields` map; the
