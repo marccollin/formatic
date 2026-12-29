@@ -38,8 +38,8 @@ optional title and field metadata. Existing metadata builders continue returning
 var definition = new FormDefinition("Contact", builder.buildMetadata(Contact.class));
 ```
 
-To use the title of a class-level `@Form(title = ...)` (or of the deprecated
-`@FormTitle`), resolve it when constructing the definition. `resolve` and
+To use the title of a class-level `@Form(title = ...)`, resolve it when
+constructing the definition. `resolve` and
 `resolveBundle` also translate a `#{key}` title, which `find` returns as declared:
 
 ```java

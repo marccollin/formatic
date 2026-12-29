@@ -1032,8 +1032,7 @@ MVC controller needs no change. Without Spring, pass the form class:
 `FormTexts.resolveBundle(CustomerForm.class, locale, "messages")` or
 `FormTexts.resolve(CustomerForm.class, locale, lookup)`.
 
-`@FormTitle` is deprecated: use `@Form(title = ...)`. It still works until it
-is removed, but a class cannot declare both. `@FormaticValidated` stays a
+`@FormaticValidated` stays a
 separate annotation, because it is a Jakarta Validation constraint. If your
 code has its own type named `Form`, import the annotation explicitly
 (`import com.formatic.core.annotation.Form;`) or write its full name.
