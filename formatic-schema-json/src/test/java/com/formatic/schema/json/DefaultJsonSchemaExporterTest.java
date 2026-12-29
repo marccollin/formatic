@@ -1,5 +1,6 @@
 package com.formatic.schema.json;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -334,7 +335,7 @@ class DefaultJsonSchemaExporterTest {
     }
 
     private void assertValid(ObjectNode schema, String instance) throws Exception {
-        JsonNode data = mapper.reader().with(com.fasterxml.jackson.databind.DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+        JsonNode data = mapper.reader().with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
                 .readTree(instance);
         assertThat(validator.getSchema(schema).validate(data)).isEmpty();
     }

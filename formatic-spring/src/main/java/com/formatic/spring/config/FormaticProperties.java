@@ -3,6 +3,8 @@ package com.formatic.spring.config;
 import com.formatic.core.form.FieldIdStyle;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.util.Objects;
+
 @ConfigurationProperties(prefix = "formatic")
 public class FormaticProperties {
     private final Nested nested = new Nested();
@@ -48,7 +50,7 @@ public class FormaticProperties {
         }
 
         public void setIdStyle(FieldIdStyle idStyle) {
-            this.idStyle = java.util.Objects.requireNonNull(idStyle, "idStyle");
+            this.idStyle = Objects.requireNonNull(idStyle, "idStyle");
         }
     }
 }

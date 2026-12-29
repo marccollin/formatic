@@ -17,6 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.util.ArrayList;
 import javax.tools.Diagnostic;
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaFileObject;
@@ -185,7 +186,7 @@ class ConstraintValidationTest {
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
         Path coreClasses = Path.of(TextInput.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         try (var manager = compiler.getStandardFileManager(diagnostics, null, StandardCharsets.UTF_8)) {
-            var options = new java.util.ArrayList<>(List.of("-classpath", coreClasses.toString(),
+            var options = new ArrayList<>(List.of("-classpath", coreClasses.toString(),
                     "-d", directory.toString(), "-s", directory.toString()));
             if (!processor) options.add("-proc:none");
             var task = compiler.getTask(null, manager, diagnostics, options, null,

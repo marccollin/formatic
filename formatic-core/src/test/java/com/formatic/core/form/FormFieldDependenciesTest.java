@@ -18,6 +18,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 class FormFieldDependenciesTest {
 
@@ -73,9 +74,9 @@ class FormFieldDependenciesTest {
         assertThat(builder.buildMetadata(Chain.class))
                 .extracting(FormFieldMetadata::getName, FormFieldMetadata::getDependsOn)
                 .containsExactly(
-                        org.assertj.core.groups.Tuple.tuple("country", null),
-                        org.assertj.core.groups.Tuple.tuple("province", "country"),
-                        org.assertj.core.groups.Tuple.tuple("city", "province"));
+                        tuple("country", null),
+                        tuple("province", "country"),
+                        tuple("city", "province"));
     }
 
     @Test

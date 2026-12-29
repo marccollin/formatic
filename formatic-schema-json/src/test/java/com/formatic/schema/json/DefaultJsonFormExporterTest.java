@@ -146,8 +146,8 @@ class DefaultJsonFormExporterTest {
     @Test
     void exportsDisplayConditionsAsStructuredUiMetadata() {
         var payment = field("payment", FormFieldType.RADIO, FormDataType.STRING);
-        payment.setOptions(List.of(new com.formatic.core.form.SelectRadioOption("visa", "Visa"),
-                new com.formatic.core.form.SelectRadioOption("cash", "Cash")));
+        payment.setOptions(List.of(new SelectRadioOption("visa", "Visa"),
+                new SelectRadioOption("cash", "Cash")));
         var holder = field("cardHolder", FormFieldType.TEXT, FormDataType.STRING);
         holder.setDisplayCondition("payment = visa, cash");
         var note = field("note", FormFieldType.TEXT, FormDataType.STRING);

@@ -1,5 +1,6 @@
 package com.formatic.core.form;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -55,7 +56,7 @@ public final class FormFieldValues {
             return FormDataValue.fromText(type, option.getValue(), field.getName() + ": option");
         }).toList();
         long unique = values.stream().map(value ->
-                value.value() instanceof java.math.BigDecimal number ? number.stripTrailingZeros() : value.value())
+                value.value() instanceof BigDecimal number ? number.stripTrailingZeros() : value.value())
                 .distinct().count();
         if (unique != values.size()) {
             throw new IllegalArgumentException(field.getName() + ": duplicate typed option values");

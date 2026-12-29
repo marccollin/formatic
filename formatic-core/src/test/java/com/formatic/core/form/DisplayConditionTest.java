@@ -2,6 +2,7 @@ package com.formatic.core.form;
 
 import com.formatic.core.annotation.CheckboxInput;
 import com.formatic.core.annotation.FileInput;
+import com.formatic.core.annotation.FormInput;
 import com.formatic.core.annotation.NestedForm;
 import com.formatic.core.annotation.RadioInput;
 import com.formatic.core.annotation.TextInput;
@@ -14,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +24,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 class DisplayConditionTest {
 
@@ -122,15 +126,15 @@ class DisplayConditionTest {
         assertThat(validator.validate(fields, Map.<String, Object>of("hasCompany", true, "companyName", "ACME",
                 "payment", "visa", "cardHolder", "Al")::get))
                 .extracting(FormValueViolation::path, FormValueViolation::code)
-                .containsExactly(org.assertj.core.groups.Tuple.tuple("cardHolder", "formatic.minLength"),
-                        org.assertj.core.groups.Tuple.tuple("cardNumber", "formatic.required"));
+                .containsExactly(tuple("cardHolder", "formatic.minLength"),
+                        tuple("cardNumber", "formatic.required"));
         // cardNumber depends on cardHolder, which is hidden: cardNumber is hidden too, whatever was submitted.
         assertThat(FormDisplayConditions.visible(fields.get(4), fields,
                 Map.<String, Object>of("payment", "cash", "cardHolder", "Al")::get)).isFalse();
     }
 
-    @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME)
-    @com.formatic.core.annotation.FormInput
+    @Retention(RetentionPolicy.RUNTIME)
+    @FormInput
     @interface CustomInput {}
 
     static class Custom { @CustomInput String value; @TextInput(displayCondition = "") String plain; }

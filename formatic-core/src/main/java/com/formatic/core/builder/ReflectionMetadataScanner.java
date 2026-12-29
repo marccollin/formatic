@@ -1,5 +1,6 @@
 package com.formatic.core.builder;
 
+import com.formatic.core.annotation.FormInput;
 import com.formatic.core.annotation.NestedForm;
 import com.formatic.core.annotation.handler.FormFieldAnnotationHandler;
 import com.formatic.core.form.ConstraintValidationException;
@@ -9,12 +10,15 @@ import com.formatic.core.form.FormConstraintValidator;
 import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FormDataTypes;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 final class ReflectionMetadataScanner {
@@ -45,8 +49,8 @@ final class ReflectionMetadataScanner {
                         || Modifier.isAbstract(nestedType.getModifiers())
                         || nestedType.getPackageName().startsWith("java.")
                         || nestedType.getPackageName().startsWith("javax.")
-                        || java.util.Collection.class.isAssignableFrom(nestedType)
-                        || java.util.Map.class.isAssignableFrom(nestedType)) {
+                        || Collection.class.isAssignableFrom(nestedType)
+                        || Map.class.isAssignableFrom(nestedType)) {
                     throw new ConstraintValidationException(root + "." + path
                             + ": @NestedForm requires a single concrete DTO without an input annotation");
                 }
@@ -82,8 +86,8 @@ final class ReflectionMetadataScanner {
      * empty. Input annotations that do not declare the attribute (custom ones) have none.
      */
     private static String helpText(Field field, String location) {
-        for (java.lang.annotation.Annotation annotation : field.getAnnotations()) {
-            if (!annotation.annotationType().isAnnotationPresent(com.formatic.core.annotation.FormInput.class)) {
+        for (Annotation annotation : field.getAnnotations()) {
+            if (!annotation.annotationType().isAnnotationPresent(FormInput.class)) {
                 continue;
             }
             try {

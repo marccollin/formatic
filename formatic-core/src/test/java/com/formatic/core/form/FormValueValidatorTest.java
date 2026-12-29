@@ -2,6 +2,7 @@ package com.formatic.core.form;
 
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -69,15 +70,15 @@ class FormValueValidatorTest {
     void numericStepUsesMinThenDefaultThenZeroWithoutFloatingPointRounding() {
         var number = field("amount", FormFieldType.NUMBER);
         number.setStep(0.1);
-        assertThat(validator.validate(List.of(number), path -> new java.math.BigDecimal("0.3"))).isEmpty();
-        assertThat(validator.validate(List.of(number), path -> new java.math.BigDecimal("0.30000000000000001")))
+        assertThat(validator.validate(List.of(number), path -> new BigDecimal("0.3"))).isEmpty();
+        assertThat(validator.validate(List.of(number), path -> new BigDecimal("0.30000000000000001")))
                 .extracting(FormValueViolation::code).containsExactly("formatic.step");
         number.setDefaultValue("0.05");
-        assertThat(validator.validate(List.of(number), path -> new java.math.BigDecimal("0.15"))).isEmpty();
-        assertThat(validator.validate(List.of(number), path -> new java.math.BigDecimal("0.1"))).hasSize(1);
+        assertThat(validator.validate(List.of(number), path -> new BigDecimal("0.15"))).isEmpty();
+        assertThat(validator.validate(List.of(number), path -> new BigDecimal("0.1"))).hasSize(1);
         number.setMin(-0.02);
-        assertThat(validator.validate(List.of(number), path -> new java.math.BigDecimal("0.08"))).isEmpty();
-        assertThat(validator.validate(List.of(number), path -> new java.math.BigDecimal("0.15")))
+        assertThat(validator.validate(List.of(number), path -> new BigDecimal("0.08"))).isEmpty();
+        assertThat(validator.validate(List.of(number), path -> new BigDecimal("0.15")))
                 .extracting(FormValueViolation::code).containsExactly("formatic.step");
     }
 

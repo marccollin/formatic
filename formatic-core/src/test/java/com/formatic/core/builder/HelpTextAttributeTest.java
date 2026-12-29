@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class HelpTextAttributeTest {
     static class Contact {
@@ -40,10 +41,10 @@ class HelpTextAttributeTest {
             assertThat(builder.buildMetadata(Contact.class))
                     .extracting(FormFieldMetadata::getName, FormFieldMetadata::getHelpText)
                     .containsExactly(
-                            org.assertj.core.groups.Tuple.tuple("name", "#{contact.name.help}"),
-                            org.assertj.core.groups.Tuple.tuple("channel", "How we reach you"),
-                            org.assertj.core.groups.Tuple.tuple("note", null),
-                            org.assertj.core.groups.Tuple.tuple("address.street", "Street and number"));
+                            tuple("name", "#{contact.name.help}"),
+                            tuple("channel", "How we reach you"),
+                            tuple("note", null),
+                            tuple("address.street", "Street and number"));
         }
     }
 }

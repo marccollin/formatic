@@ -10,9 +10,13 @@ import com.formatic.core.service.OptionsProviderService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.formatic.core.form.FormFieldMetadata;
@@ -25,7 +29,7 @@ public class CompileTimeFormFieldMetadataBuilder implements FormFieldMetadataBui
     private static final String ACCESSOR_SUFFIX = "FormMetadata";
 
     //Cache to store the List<FormFieldMetadata> once loaded
-    private final java.util.Map<Class<?>, List<FormFieldMetadata>> cache = new ConcurrentHashMap<>();
+    private final Map<Class<?>, List<FormFieldMetadata>> cache = new ConcurrentHashMap<>();
 
     private final OptionsProviderService optionsProviderService;
     private final ReflectionFormFieldMetadataBuilder reflectionFormFieldMetadataBuilder;
@@ -41,7 +45,7 @@ public class CompileTimeFormFieldMetadataBuilder implements FormFieldMetadataBui
                                               FieldIdStyle idStyle) {
         this.optionsProviderService = optionsProviderService;
         this.reflectionFormFieldMetadataBuilder = reflectionFormFieldMetadataBuilder;
-        this.idStyle = java.util.Objects.requireNonNull(idStyle, "idStyle");
+        this.idStyle = Objects.requireNonNull(idStyle, "idStyle");
     }
 
     @Override
@@ -60,7 +64,7 @@ public class CompileTimeFormFieldMetadataBuilder implements FormFieldMetadataBui
             Class<?> accessorClass = Class.forName(accessorClassName, true, clazz.getClassLoader());
 
             //Get static method
-            java.lang.reflect.Method getMetadataMethod = accessorClass.getMethod("getMetadata");
+            Method getMetadataMethod = accessorClass.getMethod("getMetadata");
 
             //Class static method to get metadata
             List<FormFieldMetadata> metadata = FormMetadataNaming.apply(
@@ -78,7 +82,7 @@ public class CompileTimeFormFieldMetadataBuilder implements FormFieldMetadataBui
             //sort and put in a immuable list
             //Groups are checked on the final order
             return Collections.unmodifiableList(FormGroups.apply(clazz, resolvedMetadata.stream()
-                    .sorted(java.util.Comparator.comparingInt(FormFieldMetadata::getOrder))
+                    .sorted(Comparator.comparingInt(FormFieldMetadata::getOrder))
                     .toList()));
 
 

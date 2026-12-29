@@ -7,6 +7,8 @@ import com.formatic.render.FormLayout;
 import com.formatic.render.FormRenderer;
 import com.formatic.render.FormTheme;
 import com.formatic.render.thymeleaf.ThymeleafFormRenderer;
+import com.formatic.schema.rjsf.JsonFormDefinition;
+import com.formatic.schema.rjsf.RjsfFormExporter;
 import com.formatic.spring.config.FormaticProperties;
 import com.formatic.spring.render.FormRendererViewResolver;
 import com.formatic.spring.render.SpringFormRenderModels;
@@ -18,6 +20,7 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BeanPropertyBindingResult;
@@ -29,6 +32,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -40,7 +44,7 @@ public class ValidatedContactController {
     private final ReflectionFormFieldMetadataBuilder metadata;
     private final MessageSource messages;
 
-    private final com.formatic.schema.rjsf.RjsfFormExporter rjsf = new com.formatic.schema.rjsf.RjsfFormExporter();
+    private final RjsfFormExporter rjsf = new RjsfFormExporter();
 
     public ValidatedContactController(ReflectionFormFieldMetadataBuilder metadata, MessageSource messages) {
         this.metadata = metadata;
@@ -59,9 +63,9 @@ public class ValidatedContactController {
     }
 
     /** The form as a JSON Schema and an RJSF UI schema, for the RJSF demo page (/rjsf-contact.html). */
-    @GetMapping(path = "/api/forms/validated-contact/rjsf", produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(path = "/api/forms/validated-contact/rjsf", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public com.formatic.schema.rjsf.JsonFormDefinition rjsfDefinition(Locale locale) {
+    public JsonFormDefinition rjsfDefinition(Locale locale) {
         var fields = SpringFormFieldLabels.resolve(metadata.buildMetadata(ValidatedContactForm.class), messages, locale);
         var title = SpringFormTexts.title(ValidatedContactForm.class, messages, locale).orElse("Validated contact");
         var submitLabel = SpringFormTexts.resolve(ValidatedContactForm.class, messages, locale).submit();
@@ -77,7 +81,7 @@ public class ValidatedContactController {
                     .map(error -> new ContactError(error.getField(), messages.getMessage(error, locale))).toList();
             List<ContactError> globalErrors = errors.getGlobalErrors().stream()
                     .map(error -> new ContactError(null, messages.getMessage(error, locale))).toList();
-            var all = new java.util.ArrayList<>(fieldErrors);
+            var all = new ArrayList<>(fieldErrors);
             all.addAll(globalErrors);
             return ResponseEntity.badRequest().body(new ContactResponse(false, List.copyOf(all)));
         }

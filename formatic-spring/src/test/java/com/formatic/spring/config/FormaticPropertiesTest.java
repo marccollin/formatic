@@ -16,6 +16,7 @@ import org.springframework.context.annotation.Configuration;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 class FormaticPropertiesTest {
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
@@ -38,7 +39,7 @@ class FormaticPropertiesTest {
             var reflection = configuration.formFieldMetadataBuilder(List.of(new TextInputHandler()), properties);
             var bytecode = configuration.bytecodeFormFieldMetadataBuilder(List.of(new TextInputHandler()), properties);
             var generated = configuration.compileTimeFormFieldMetadataBuilder(
-                    org.mockito.Mockito.mock(OptionsProviderService.class), reflection, properties);
+                    mock(OptionsProviderService.class), reflection, properties);
             for (var builder : List.of(reflection, bytecode, generated)) {
                 assertThat(builder.buildMetadata(Customer.class)).extracting(FormFieldMetadata::getName)
                         .containsExactly("address.street");

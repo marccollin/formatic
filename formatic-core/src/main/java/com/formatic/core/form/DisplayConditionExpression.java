@@ -1,5 +1,6 @@
 package com.formatic.core.form;
 
+import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -101,8 +102,8 @@ public record DisplayConditionExpression(String field, Operator operator, List<S
         if (value instanceof Collection<?> items) {
             items.forEach(item -> addSubmitted(result, item));
         } else if (value != null && value.getClass().isArray()) {
-            for (int i = 0; i < java.lang.reflect.Array.getLength(value); i++) {
-                addSubmitted(result, java.lang.reflect.Array.get(value, i));
+            for (int i = 0; i < Array.getLength(value); i++) {
+                addSubmitted(result, Array.get(value, i));
             }
         } else {
             addSubmitted(result, value);

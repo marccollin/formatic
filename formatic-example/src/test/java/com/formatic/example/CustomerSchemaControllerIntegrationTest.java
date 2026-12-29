@@ -14,6 +14,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -65,7 +67,7 @@ class CustomerSchemaControllerIntegrationTest {
     static class TestApplication {
         @Bean
         ReflectionFormFieldMetadataBuilder metadataBuilder() {
-            return new ReflectionFormFieldMetadataBuilder(java.util.List.of(new TextInputHandler()));
+            return new ReflectionFormFieldMetadataBuilder(List.of(new TextInputHandler()));
         }
     }
 }

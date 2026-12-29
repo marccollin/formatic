@@ -1,6 +1,7 @@
 package com.formatic.core.form;
 
 import com.formatic.core.annotation.Form;
+import com.formatic.core.annotation.FormTitle;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -57,7 +58,7 @@ public class FormTitleResolver {
         Objects.requireNonNull(formClass, "formClass");
 
         Form form = formClass.getAnnotation(Form.class);
-        var legacy = formClass.getAnnotation(com.formatic.core.annotation.FormTitle.class);
+        var legacy = formClass.getAnnotation(FormTitle.class);
         if (form != null && legacy != null) {
             throw new ConstraintValidationException(formClass.getName()
                     + ": use @Form(title = ...) instead of @FormTitle, not both");

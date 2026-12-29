@@ -13,6 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -136,7 +137,7 @@ class RjsfFormExporterTest {
         var field = field("name", FormFieldType.TEXT, FormDataType.STRING);
         field.setCssClass("form-control");
         field.setHtmlAttributesString("data-private=\"value\"");
-        field.setExtraProperties(java.util.Map.of("private", "value"));
+        field.setExtraProperties(Map.of("private", "value"));
         var result = exporter.export(new FormDefinition(null, List.of(field)));
         var json = new ObjectMapper().readTree(new ObjectMapper().writeValueAsString(result));
         assertThat(json.size()).isEqualTo(2);

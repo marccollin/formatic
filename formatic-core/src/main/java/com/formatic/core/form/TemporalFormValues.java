@@ -6,6 +6,7 @@ import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.Month;
 import java.util.regex.Pattern;
 
 /** Calendar and local-clock comparisons without introducing timezone conversions. */
@@ -95,7 +96,7 @@ final class TemporalFormValues {
                     .add(previousYear.divide(BigInteger.valueOf(4)))
                     .subtract(previousYear.divide(BigInteger.valueOf(100)))
                     .add(previousYear.divide(BigInteger.valueOf(400)));
-            int dayOfYear = java.time.Month.of(date.month()).firstDayOfYear(
+            int dayOfYear = Month.of(date.month()).firstDayOfYear(
                     date.year().mod(BigInteger.valueOf(4)).signum() == 0
                             && (date.year().mod(BigInteger.valueOf(100)).signum() != 0
                             || date.year().mod(BigInteger.valueOf(400)).signum() == 0)) + date.day() - 2;

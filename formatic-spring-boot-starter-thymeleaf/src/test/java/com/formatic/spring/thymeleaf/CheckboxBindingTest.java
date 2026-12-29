@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -153,7 +154,7 @@ class CheckboxBindingTest {
         @PostMapping("/checkbox-test")
         @ResponseBody
         Map<String, Object> submit(@ModelAttribute("formData") FormData data) {
-            Map<String, Object> result = new java.util.HashMap<>();
+            Map<String, Object> result = new HashMap<>();
             result.put("enabled", data.isEnabled());
             result.put("optional", data.getOptional());
             result.put("stringValue", data.getStringValue());

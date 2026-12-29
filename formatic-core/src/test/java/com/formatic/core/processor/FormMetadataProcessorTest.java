@@ -5,14 +5,18 @@ import com.formatic.core.annotation.ColorInput;
 import com.formatic.core.annotation.DateTimeInput;
 import com.formatic.core.annotation.RangeInput;
 import com.formatic.core.annotation.TimeInput;
+import com.formatic.core.annotation.handler.CheckBoxHandler;
 import com.formatic.core.annotation.handler.ColorInputHandler;
 import com.formatic.core.annotation.handler.DateTimeInputHandler;
 import com.formatic.core.annotation.handler.DateInputHandler;
+import com.formatic.core.annotation.handler.FileInputHandler;
+import com.formatic.core.annotation.handler.RadioInputHandler;
 import com.formatic.core.annotation.handler.RangeInputHandler;
 import com.formatic.core.annotation.handler.NumberInputHandler;
 import com.formatic.core.annotation.handler.EmailInputHandler;
 import com.formatic.core.annotation.handler.PhoneInputHandler;
 import com.formatic.core.annotation.handler.PasswordInputHandler;
+import com.formatic.core.annotation.handler.SelectInputHandler;
 import com.formatic.core.annotation.handler.TextInputHandler;
 import com.formatic.core.annotation.handler.UrlInputHandler;
 import com.formatic.core.annotation.handler.FormFieldAnnotationHandler;
@@ -23,6 +27,7 @@ import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FieldIdStyle;
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
 import com.formatic.core.builder.CompileTimeFormFieldMetadataBuilder;
+import com.formatic.core.service.OptionsProviderService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,6 +45,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 class FormMetadataProcessorTest {
 
@@ -83,12 +89,12 @@ class FormMetadataProcessorTest {
             Class<?> type = loader.loadClass("fixture.Customer");
             Class<?> addressType = loader.loadClass("fixture.Customer$Address");
             for (FieldIdStyle style : FieldIdStyle.values()) {
-                var options = org.mockito.Mockito.mock(com.formatic.core.service.OptionsProviderService.class);
+                var options = mock(OptionsProviderService.class);
                 var reflection = new ReflectionFormFieldMetadataBuilder(List.of(new TextInputHandler(),
-                        new com.formatic.core.annotation.handler.FileInputHandler(),
-                        new com.formatic.core.annotation.handler.CheckBoxHandler(options),
-                        new com.formatic.core.annotation.handler.SelectInputHandler(options),
-                        new com.formatic.core.annotation.handler.RadioInputHandler(options)), style);
+                        new FileInputHandler(),
+                        new CheckBoxHandler(options),
+                        new SelectInputHandler(options),
+                        new RadioInputHandler(options)), style);
                 var generated = new CompileTimeFormFieldMetadataBuilder(null, reflection, style);
                 for (Class<?> dto : List.of(type, addressType)) {
                     assertThat(generated.buildMetadata(dto))

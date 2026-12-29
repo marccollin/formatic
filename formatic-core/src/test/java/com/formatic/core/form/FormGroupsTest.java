@@ -2,6 +2,7 @@ package com.formatic.core.form;
 
 import com.formatic.core.annotation.FieldGroup;
 import com.formatic.core.annotation.Form;
+import com.formatic.core.annotation.FormTitle;
 import com.formatic.core.annotation.NestedForm;
 import com.formatic.core.annotation.TextInput;
 import com.formatic.core.annotation.handler.TextInputHandler;
@@ -129,12 +130,12 @@ class FormGroupsTest {
     }
 
     @SuppressWarnings("removal")
-    @com.formatic.core.annotation.FormTitle("Legacy")
+    @FormTitle("Legacy")
     static class Legacy {}
 
     @SuppressWarnings("removal")
     @Form(title = "New")
-    @com.formatic.core.annotation.FormTitle("Legacy")
+    @FormTitle("Legacy")
     static class Both {}
 
     @Form

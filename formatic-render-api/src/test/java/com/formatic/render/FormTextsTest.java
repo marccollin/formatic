@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
@@ -52,7 +53,7 @@ class FormTextsTest {
     @Test
     void perFormSubmitLabelReplacesTheApplicationWideOne() {
         Map<String, String> french = Map.of(FormTexts.SUBMIT_KEY, "Envoyer", "order.save", "Enregistrer");
-        java.util.function.BiFunction<String, Locale, Optional<String>> lookup = (key, locale) ->
+        BiFunction<String, Locale, Optional<String>> lookup = (key, locale) ->
                 locale.equals(Locale.FRENCH) ? Optional.ofNullable(french.get(key)) : Optional.empty();
 
         assertThat(FormTexts.resolve(KeyForm.class, Locale.FRENCH, lookup))
