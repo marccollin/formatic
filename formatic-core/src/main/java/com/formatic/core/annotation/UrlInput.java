@@ -33,8 +33,6 @@ public @interface UrlInput {
 
     String pattern() default "";
 
-    String errorMessage() default "";
-
     String title() default "";
 
     /**
@@ -58,4 +56,38 @@ public @interface UrlInput {
      * plain text or a {@code #{key}} message key. Empty means no help text.
      */
     String helpText() default "";
+
+    /**
+     * Message of every server-side validation error of this field (see {@code @FormaticValidated}),
+     * unless a rule-specific message below is set. Plain text is used literally; a
+     * {@code #{key}} is a message key resolved for the request locale. Empty means the default
+     * message of each rule.
+     */
+    String errorMessage() default "";
+
+    /**
+     * Server-side message when a required value is missing; takes precedence over
+     * {@link #errorMessage()}. Plain text or a {@code #{key}} message key; empty means none.
+     */
+    String requiredMessage() default "";
+
+    /**
+     * Server-side message when the value does not match {@code pattern}; takes precedence over
+     * {@link #errorMessage()}. Plain text or a {@code #{key}} message key; empty means none.
+     */
+    String patternMessage() default "";
+
+    /**
+     * Server-side message when the value is shorter than {@code minLength} or longer than
+     * {@code maxLength}; takes precedence over {@link #errorMessage()}. Plain text or a
+     * {@code #{key}} message key; empty means none.
+     */
+    String lengthMessage() default "";
+
+    /**
+     * Server-side message when the value is not well-formed (email, URL, color, date or time,
+     * number); takes precedence over {@link #errorMessage()}. Plain text or a {@code #{key}}
+     * message key; empty means none.
+     */
+    String formatMessage() default "";
 }

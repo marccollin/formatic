@@ -22,7 +22,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.Locale;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -52,12 +54,13 @@ class ValidatedContactControllerIntegrationTest {
         mvc.perform(post("/validated-contact").param("name", "A").param("email", "invalid")
                         .param("phone", "+33 1 23 45 67 89"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("The value is shorter than the minimum length.")))
+                .andExpect(content().string(containsString("Your name must have 2 to 80 characters.")))
                 .andExpect(content().string(containsString("Must be a valid email address.")))
                 .andExpect(content().string(containsString("value=\"+33 1 23 45 67 89\"")))
                 .andExpect(content().string(not(containsString("Contact received"))));
         mvc.perform(post("/validated-contact").param("name", "").param("email", ""))
                 .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Please enter your name.")))
                 .andExpect(content().string(containsString("A value is required.")));
     }
 
@@ -71,7 +74,7 @@ class ValidatedContactControllerIntegrationTest {
 
     @Test
     void exportsTheRjsfDefinitionWithLocalizedTextsAndTheConditionalField() throws Exception {
-        mvc.perform(get("/api/forms/validated-contact/rjsf").locale(java.util.Locale.FRENCH))
+        mvc.perform(get("/api/forms/validated-contact/rjsf").locale(Locale.FRENCH))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.schema.title").value("Validated contact"))
@@ -83,7 +86,7 @@ class ValidatedContactControllerIntegrationTest {
                 .andExpect(jsonPath("$.schema.allOf[0].then.properties.callBackTime.type").value("string"))
                 .andExpect(jsonPath("$.uiSchema['ui:order'][4]").value("callBackTime"))
                 .andExpect(jsonPath("$.uiSchema['ui:submitButtonOptions'].submitText").value("Envoyer"));
-        mvc.perform(get("/api/forms/validated-contact/rjsf").locale(java.util.Locale.ENGLISH))
+        mvc.perform(get("/api/forms/validated-contact/rjsf").locale(Locale.ENGLISH))
                 .andExpect(jsonPath("$.uiSchema['ui:submitButtonOptions'].submitText").value("Submit"));
     }
 
@@ -106,9 +109,9 @@ class ValidatedContactControllerIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.accepted").value(false))
                 .andExpect(jsonPath("$.errors[?(@.field == 'name')].message")
-                        .value(org.hamcrest.Matchers.contains("The value is shorter than the minimum length.")))
+                        .value(contains("Your name must have 2 to 80 characters.")))
                 .andExpect(jsonPath("$.errors[?(@.field == 'email')].message")
-                        .value(org.hamcrest.Matchers.contains("Must be a valid email address.")));
+                        .value(contains("Must be a valid email address.")));
         mvc.perform(post("/api/validated-contact").contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"name":"Alice","email":"alice@example.com","phone":"+33 1 23 45 67 89"}
@@ -116,6 +119,28 @@ class ValidatedContactControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accepted").value(true))
                 .andExpect(jsonPath("$.errors").isEmpty());
+    }
+
+    @Test
+    void ruleSpecificMessageKeysAreResolvedFromTheApplicationMessagesPerLocale() throws Exception {
+        mvc.perform(post("/validated-contact").locale(Locale.FRENCH).param("name", "").param("email", "a@b.c"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Veuillez entrer votre nom.")))
+                .andExpect(content().string(not(containsString("{contact.name.required}"))));
+        mvc.perform(post("/api/validated-contact").locale(Locale.FRENCH).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"A","email":"a@b.c"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[?(@.field == 'name')].message")
+                        .value(contains("Votre nom doit compter de 2 à 80 caractères.")));
+        mvc.perform(post("/api/validated-contact").locale(Locale.ENGLISH).contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"","email":"a@b.c"}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[?(@.field == 'name')].message")
+                        .value(contains("Please enter your name.")));
     }
 
     @Test
@@ -138,7 +163,7 @@ class ValidatedContactControllerIntegrationTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[?(@.field == 'callBackTime')].message")
-                        .value(org.hamcrest.Matchers.contains("A value is required.")));
+                        .value(contains("A value is required.")));
         mvc.perform(post("/validated-contact").param("name", "Alice").param("email", "alice@example.com")
                         .param("callBack", "true").param("callBackTime", "After 5 pm"))
                 .andExpect(status().isOk())

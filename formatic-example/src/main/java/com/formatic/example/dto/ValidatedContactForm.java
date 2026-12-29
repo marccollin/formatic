@@ -8,7 +8,8 @@ import com.formatic.validation.jakarta.FormaticValidated;
 
 @FormaticValidated
 public class ValidatedContactForm {
-    @TextInput(label = "Name", required = true, minLength = 2, maxLength = 80)
+    @TextInput(label = "Name", required = true, minLength = 2, maxLength = 80,
+            requiredMessage = "#{contact.name.required}", lengthMessage = "#{contact.name.length}")
     private String name;
 
     @EmailInput(label = "Email", required = true)

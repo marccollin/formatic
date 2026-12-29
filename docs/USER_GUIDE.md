@@ -317,9 +317,41 @@ String format templates are `{formatic.email}`, `{formatic.url}`, and
 `{formatic.color}`; direct core callers supplying non-character values receive
 `formatic.format`. The Jakarta bridge rejects incompatible Java field types
 as declaration errors.
-Pattern mismatches use `{formatic.pattern}`.
-A field's nonempty `errorMessage` overrides the Jakarta message as literal text,
-not an expression. The class-level fallback message is replaced by field errors.
+Pattern mismatches use `{formatic.pattern}`. Values outside a field's options use
+`{formatic.choice}`. The class-level fallback message is replaced by field errors.
+
+#### Custom error messages
+
+Each input annotation (except `@HiddenInput`) can replace these default messages.
+A rule-specific message applies to one kind of rule; `errorMessage` applies to
+every rule of the field that has no rule-specific message:
+
+| Attribute | Rules | Annotations |
+|---|---|---|
+| `requiredMessage` | `required` | all |
+| `patternMessage` | `pattern` | text, password, phone, email, URL |
+| `lengthMessage` | `minLength`, `maxLength` | text, password, phone, email, URL, textarea |
+| `rangeMessage` | `min`, `max`, `step`, and the date and time bounds and steps | number, range, date, time, date-time |
+| `formatMessage` | a malformed email, URL, color, date, time or number | email, URL, color, number, range, date, time, date-time |
+| `choiceMessage` | a value that is not one of the options | select, radio, checkbox |
+| `errorMessage` | every rule without its own message | all |
+
+```java
+@TextInput(required = true, minLength = 2,
+        requiredMessage = "#{contact.name.required}",
+        lengthMessage = "Your name must have at least 2 characters.")
+private String name;
+```
+
+- Plain text is used literally: braces and `$` are not interpreted.
+- A `#{key}` becomes the Bean Validation message key `{key}` and is resolved for
+  the request locale. With Spring Boot, keys are looked up in the application's
+  `MessageSource` (for example `messages.properties`), then in
+  `ValidationMessages.properties`. A key holds letters, digits, `.`, `_` and `-`;
+  anything else is plain text.
+- A key without a message is shown as `{key}`, as Bean Validation does.
+- These messages apply to server-side validation only. Browsers show their own
+  messages for native HTML constraints (`required`, `pattern`, lengths).
 
 ### Explicit limitations
 
@@ -1112,8 +1144,9 @@ When Spring's `BindingResult` contains errors for a field, its controls receive
 `aria-invalid="true"` and Bootstrap invalid styling or Tailwind red border/focus
 styling, and Bulma danger styling. Escaped validation messages appear in an accessible error block; every
 checkbox/radio option links to the same group feedback. Hidden inputs do not
-receive visible feedback. Annotation `errorMessage` values are not automatically
-shown: an error message alone does not mean validation failed.
+receive visible feedback. Annotation [error messages](#custom-error-messages) are
+not shown by themselves: they replace the message of a server-side validation
+error, so an error message alone does not mean validation failed.
 
 For backend validation, use Bean Validation constraints on your DTO and
 `@Valid @ModelAttribute("formData")` with an immediately following `BindingResult`
