@@ -54,11 +54,11 @@ class FormMetadataProcessorTest {
                 import com.formatic.core.annotation.*;
                 @Form(groups = @FieldGroup(name = "main", legend = "Main"))
                 public class Customer {
-                    @TextInput(group = "main") private String name;
+                    @TextInput(group = "main", helpText = "#{customer.name.help}") private String name;
                     @NestedForm private Address billing;
                     @NestedForm private Address shipping;
                     public static class Address {
-                        @TextInput(required = true) private String street;
+                        @TextInput(required = true, helpText = "Street and number") private String street;
                         @NestedForm private Location location;
                         @FileInput(accept = ".pdf", multiple = true, disabled = true) private Object file;
                         @CheckboxInput(options = {"sport:Sport"}) private java.util.List<String> interests;
@@ -108,6 +108,11 @@ class FormMetadataProcessorTest {
                     .singleElement().extracting(FormFieldMetadata::getDisplayCondition)
                     .isEqualTo("shipping.payment=visa");
             assertThat(((FormFieldMetadata) original.get(0)).getGroup()).isEqualTo("main");
+            assertThat(((FormFieldMetadata) original.get(0)).getHelpText()).isEqualTo("#{customer.name.help}");
+            assertThat(((FormFieldMetadata) original.get(1)).getHelpText()).isEqualTo("Street and number");
+            assertThat(original).map(FormFieldMetadata.class::cast)
+                    .filteredOn(field -> field.getName().equals("billing.location.city"))
+                    .singleElement().extracting(FormFieldMetadata::getHelpText).isNull();
             var generatedName = new CompileTimeFormFieldMetadataBuilder(null,
                     new ReflectionFormFieldMetadataBuilder(List.of(new TextInputHandler())), FieldIdStyle.DOT)
                     .buildMetadata(type).get(0);

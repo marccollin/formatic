@@ -52,4 +52,10 @@ public @interface TextInput {
      * is declared with {@link FieldGroup} in {@link Form#groups()}. Empty means no group.
      */
     String group() default "";
+
+    /**
+     * Help text rendered under the field and linked to it with {@code aria-describedby}, as
+     * plain text or a {@code #{key}} message key. Empty means no help text.
+     */
+    String helpText() default "";
 }

@@ -803,6 +803,26 @@ only an option does not guarantee that its existing value will be retained when
 other choices are submitted. Disabled state is a UI feature, not authorization:
 the consuming application must enforce allowed updates on the server.
 
+### Help text
+
+Every input annotation except `@HiddenInput` has a `helpText` attribute: a short
+text rendered under the field and linked to it with `aria-describedby`, so screen
+readers announce it with the field.
+
+```java
+@TextInput(label = "Postal code", helpText = "Format: A1A 1A1")
+private String postalCode;
+
+@TextareaInput(helpText = "#{contact.comment.help}")
+private String comment;
+```
+
+Help text is escaped, and a `#{key}` is resolved like labels (see
+[Internationalization](#internationalization)); a key without a message leaves
+the help out. It is exported as `helpText` by the neutral JSON UI contract and
+as `ui:help` by the RJSF adapter (see [JSON support](JSON_SUPPORT.md)). All
+three metadata builders read it, including on `@NestedForm` fields.
+
 ### Conditional display
 
 Every input annotation has a `displayCondition` attribute. The field is shown
@@ -1086,7 +1106,7 @@ constraints (`required`, `pattern`, length and numeric limits) remain in place.
 Use `novalidate` on your application's form if you want to bypass native browser
 validation and rely on the backend or your own frontend validation instead.
 
-All visible fields link help text through `aria-describedby` when help is present.
+All visible fields link their [help text](#help-text) through `aria-describedby` when help is present.
 When Spring's `BindingResult` contains errors for a field, its controls receive
 `aria-invalid="true"` and Bootstrap invalid styling or Tailwind red border/focus
 styling, and Bulma danger styling. Escaped validation messages appear in an accessible error block; every

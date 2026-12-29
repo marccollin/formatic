@@ -363,6 +363,12 @@ public class FormMetadataProcessor extends AbstractProcessor {
                     buildMethodBuilder.addStatement("$N.setGroup($S)", metaObjectName, group);
                 }
 
+                String helpText = getAnnotationValue(values, "helpText", "");
+                if (!helpText.isEmpty()) {
+                    //Generate : [field]Meta.setHelpText("#{contact.email.help}");
+                    buildMethodBuilder.addStatement("$N.setHelpText($S)", metaObjectName, helpText);
+                }
+
                 //Add the configured object to the list
                 buildMethodBuilder.addStatement("list.add($N)", fieldName + "Meta");
             }
