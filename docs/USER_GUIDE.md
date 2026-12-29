@@ -945,7 +945,8 @@ as `<legend>`; ungrouped fields render as before. Rules:
   invalid name throws `ConstraintValidationException`. `@FieldGroup`
   declarations can also be placed on a `@NestedForm` DTO's own `@Form`.
 - With [conditional display](#conditional-display), a group whose fields are all
-  hidden is hidden too.
+  hidden is hidden too. In the example, the `Editor` "card" group (card holder and
+  number) is shown only while the Visa payment method is selected.
 - Groups are flat: a group cannot contain another group.
 
 The bundled Thymeleaf starter templates, the standalone Thymeleaf, JTE, and

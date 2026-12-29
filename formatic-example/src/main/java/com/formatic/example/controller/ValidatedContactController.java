@@ -1,6 +1,7 @@
 package com.formatic.example.controller;
 
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
+import com.formatic.core.form.FormDefinition;
 import com.formatic.example.dto.ValidatedContactForm;
 import com.formatic.render.FormLayout;
 import com.formatic.render.FormRenderer;
@@ -9,6 +10,8 @@ import com.formatic.render.thymeleaf.ThymeleafFormRenderer;
 import com.formatic.spring.config.FormaticProperties;
 import com.formatic.spring.render.FormRendererViewResolver;
 import com.formatic.spring.render.SpringFormRenderModels;
+import com.formatic.spring.render.SpringFormFieldLabels;
+import com.formatic.spring.render.SpringFormTexts;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.context.MessageSource;
@@ -37,6 +40,8 @@ public class ValidatedContactController {
     private final ReflectionFormFieldMetadataBuilder metadata;
     private final MessageSource messages;
 
+    private final com.formatic.schema.rjsf.RjsfFormExporter rjsf = new com.formatic.schema.rjsf.RjsfFormExporter();
+
     public ValidatedContactController(ReflectionFormFieldMetadataBuilder metadata, MessageSource messages) {
         this.metadata = metadata;
         this.messages = messages;
@@ -51,6 +56,16 @@ public class ValidatedContactController {
     public ModelAndView submit(@Valid @ModelAttribute("formData") ValidatedContactForm form, BindingResult errors,
                                HttpServletRequest request, Locale locale) {
         return view(errors, request, locale, errors.hasErrors() ? null : "Contact received (not saved).");
+    }
+
+    /** The form as a JSON Schema and an RJSF UI schema, for the RJSF demo page (/rjsf-contact.html). */
+    @GetMapping(path = "/api/forms/validated-contact/rjsf", produces = org.springframework.http.MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public com.formatic.schema.rjsf.JsonFormDefinition rjsfDefinition(Locale locale) {
+        var fields = SpringFormFieldLabels.resolve(metadata.buildMetadata(ValidatedContactForm.class), messages, locale);
+        var title = SpringFormTexts.title(ValidatedContactForm.class, messages, locale).orElse("Validated contact");
+        var submitLabel = SpringFormTexts.resolve(ValidatedContactForm.class, messages, locale).submit();
+        return rjsf.export(new FormDefinition(title, fields, submitLabel));
     }
 
     @PostMapping("/api/validated-contact")

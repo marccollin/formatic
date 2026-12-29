@@ -8,7 +8,10 @@ import java.time.LocalTime;
 import java.util.List;
 
 
-@Form(title = "#{editor.title}", groups = @FieldGroup(name = "address", legend = "#{editor.address}"))
+@Form(title = "#{editor.title}", groups = {
+        @FieldGroup(name = "address", legend = "#{editor.address}"),
+        @FieldGroup(name = "card", legend = "#{editor.card}")
+})
 public class Editor {
 
     @HiddenInput
@@ -78,9 +81,14 @@ public class Editor {
     @RadioInput(options = {"visa:Visa", "paypal:Paypal"})
     private String paymentMethod;
 
-    //Shown only when the Visa payment method is selected.
-    @TextInput(label = "Card holder", displayCondition = "paymentMethod=visa")
+    //Shown only when the Visa payment method is selected. Every field of the "card" group is
+    //conditional, so the whole group, legend included, is hidden for PayPal.
+    @TextInput(label = "Card holder", displayCondition = "paymentMethod=visa", group = "card")
     private String cardHolder;
+
+    @TextInput(label = "Card number", pattern = "[0-9 ]{12,23}", maxLength = 23, placeholder = "4111 1111 1111 1111",
+            displayCondition = "paymentMethod=visa", group = "card")
+    private String cardNumber;
 
     public Long getIdEditeur() {
         return idEditeur;
@@ -256,5 +264,13 @@ public class Editor {
 
     public void setCardHolder(String cardHolder) {
         this.cardHolder = cardHolder;
+    }
+
+    public String getCardNumber() {
+        return cardNumber;
+    }
+
+    public void setCardNumber(String cardNumber) {
+        this.cardNumber = cardNumber;
     }
 }
