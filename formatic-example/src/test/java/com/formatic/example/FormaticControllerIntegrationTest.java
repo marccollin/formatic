@@ -10,6 +10,7 @@ import com.formatic.core.builder.CompileTimeFormFieldMetadataBuilder;
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
 import com.formatic.core.annotation.handler.TextareaInputHandler;
 import com.formatic.core.annotation.handler.TextInputHandler;
+import com.formatic.core.annotation.handler.RadioInputHandler;
 import com.formatic.core.annotation.handler.DateInputHandler;
 import com.formatic.core.annotation.handler.CheckBoxHandler;
 import com.formatic.core.annotation.handler.ColorInputHandler;
@@ -249,11 +250,12 @@ class FormaticControllerIntegrationTest {
     @ParameterizedTest
     @CsvSource({"BOOTSTRAP,VERTICAL", "BOOTSTRAP,HORIZONTAL", "BULMA,VERTICAL", "BULMA,HORIZONTAL",
             "TAILWIND,VERTICAL", "TAILWIND,HORIZONTAL"})
-    void starterTemplatesLocalizePlaceholdersTooltipsAndOptionLabels(String cssLibrary, String layout) throws Exception {
-        when(reflectionBuilder.buildMetadata(Editor.class)).thenReturn(List.of(
-                new TextInputHandler().handle(Editor.class.getDeclaredField("codePostal")),
-                new TextareaInputHandler().handle(Editor.class.getDeclaredField("comment")),
-                new CheckBoxHandler(null).handle(Editor.class.getDeclaredField("interest"))));
+    void starterTemplatesLocalizePlaceholdersTooltipsHelpTextsAndOptionLabels(String cssLibrary, String layout) throws Exception {
+        //A real builder, so that the attributes read for every field (helpText) are applied.
+        var editorFields = new ReflectionFormFieldMetadataBuilder(List.of(new TextInputHandler(),
+                new TextareaInputHandler(), new CheckBoxHandler(null), new RadioInputHandler(null)))
+                .buildMetadata(Editor.class);
+        when(reflectionBuilder.buildMetadata(Editor.class)).thenReturn(editorFields);
         for (Locale locale : List.of(Locale.FRENCH, Locale.ENGLISH)) {
             boolean french = locale == Locale.FRENCH;
             String html = mockMvc.perform(get("/form").locale(locale)
@@ -270,6 +272,9 @@ class FormaticControllerIntegrationTest {
             }
             assertThat(html)
                     .contains("placeholder=\"" + (french ? "Écrivez un commentaire…" : "Write a comment…") + "\"")
+                    .containsPattern("id=\"comment-help\"[^>]*>" + (french ? "Visible uniquement par l’équipe éditoriale."
+                            : "Visible only to the editorial team.") + "<")
+                    .containsPattern("aria-describedby=\"comment-help\"")
                     .containsPattern(">\\s*" + (french ? "Musique" : "Music") + "\\s*<")
                     .containsPattern(">\\s*" + (french ? "Lecture" : "Reading") + "\\s*<")
                     .doesNotContain("#{editor.");

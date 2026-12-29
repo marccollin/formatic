@@ -33,7 +33,8 @@ public class Editor {
     @TextInput(defaultValue = "Canada", disabled = true, group = "address")
     private String country;
 
-    @TextInput(pattern = "[A-Za-z][0-9][A-Za-z] [0-9][A-Za-z][0-9]", maxLength = 7, placeholder = "A1A 1A1", title = "#{editor.postalCode.title}", group = "address")
+    @TextInput(pattern = "[A-Za-z][0-9][A-Za-z] [0-9][A-Za-z][0-9]", maxLength = 7, placeholder = "A1A 1A1", title = "#{editor.postalCode.title}", group = "address",
+            helpText = "#{editor.postalCode.help}")
     private String codePostal;
 
     @PhoneInput(pattern = "[0-9]{3}-[0-9]{3}-[0-9]{4}", placeholder = "514-272-2323")
@@ -66,7 +67,8 @@ public class Editor {
     @ColorInput(alpha = true)
     private String overlayColor;
 
-    @TextareaInput(rows = 5, cols = 50, required = true, placeholder = "#{editor.comment.placeholder}")
+    @TextareaInput(rows = 5, cols = 50, required = true, placeholder = "#{editor.comment.placeholder}",
+            helpText = "#{editor.comment.help}")
     private String comment;
 
     @CheckboxInput(options = {"sportCheck:#{editor.interest.sport}", "musiqueCheck:#{editor.interest.music}",

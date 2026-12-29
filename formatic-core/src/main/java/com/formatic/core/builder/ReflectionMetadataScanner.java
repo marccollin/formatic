@@ -62,6 +62,10 @@ final class ReflectionMetadataScanner {
                     metadata.setDisplayCondition(FormDisplayConditions.resolve(field, prefix,
                             root + "." + prefix + field.getName()));
                     metadata.setGroup(FormGroups.resolve(field, root + "." + prefix + field.getName()));
+                    String helpText = helpText(field, root + "." + prefix + field.getName());
+                    if (helpText != null) {
+                        metadata.setHelpText(helpText);
+                    }
                     FormConstraintValidator.validate(metadata, root + "." + prefix + field.getName());
                     local.add(metadata);
                 }
@@ -71,5 +75,28 @@ final class ReflectionMetadataScanner {
         local.sort(Comparator.comparingInt(metadata ->
                 metadata.getOrder() == 0 ? Integer.MAX_VALUE : metadata.getOrder()));
         result.addAll(local);
+    }
+
+    /**
+     * The {@code helpText} attribute of a field's input annotation, or {@code null} when it is
+     * empty. Input annotations that do not declare the attribute (custom ones) have none.
+     */
+    private static String helpText(Field field, String location) {
+        for (java.lang.annotation.Annotation annotation : field.getAnnotations()) {
+            if (!annotation.annotationType().isAnnotationPresent(com.formatic.core.annotation.FormInput.class)) {
+                continue;
+            }
+            try {
+                String text = (String) annotation.annotationType().getMethod("helpText").invoke(annotation);
+                if (text != null && !text.isEmpty()) {
+                    return text;
+                }
+            } catch (NoSuchMethodException | ClassCastException exception) {
+                //A custom input annotation without the attribute.
+            } catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException(location + ": cannot read helpText", exception);
+            }
+        }
+        return null;
     }
 }
