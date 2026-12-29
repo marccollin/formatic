@@ -4,6 +4,7 @@ import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.FormConstraintValidator;
 import com.formatic.core.form.ConstraintValidationException;
 import com.formatic.core.form.FormDisplayConditions;
+import com.formatic.core.form.FormErrorMessages;
 import com.formatic.core.form.FormGroups;
 import com.formatic.core.form.FormDataType;
 import com.formatic.core.form.FormDataTypes;
@@ -363,6 +364,19 @@ public class FormMetadataProcessor extends AbstractProcessor {
                     buildMethodBuilder.addStatement("$N.setGroup($S)", metaObjectName, group);
                 }
 
+                String errorMessage = getAnnotationValue(values, "errorMessage", "");
+                if (!errorMessage.isEmpty()) {
+                    //Generate : [field]Meta.setErrorMessage("#{contact.invalid}");
+                    buildMethodBuilder.addStatement("$N.setErrorMessage($S)", metaObjectName, errorMessage);
+                }
+                for (var ruleMessage : FormErrorMessages.ATTRIBUTES.entrySet()) {
+                    String message = getAnnotationValue(values, ruleMessage.getValue(), "");
+                    if (!message.isEmpty()) {
+                        //Generate : [field]Meta.setRuleMessage("required", "#{contact.name.required}");
+                        buildMethodBuilder.addStatement("$N.setRuleMessage($S, $S)", metaObjectName,
+                                ruleMessage.getKey(), message);
+                    }
+                }
                 String helpText = getAnnotationValue(values, "helpText", "");
                 if (!helpText.isEmpty()) {
                     //Generate : [field]Meta.setHelpText("#{contact.email.help}");

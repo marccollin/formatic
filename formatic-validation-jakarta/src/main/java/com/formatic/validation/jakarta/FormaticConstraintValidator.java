@@ -12,6 +12,7 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.ValidationException;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -70,9 +71,11 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
         }
         context.disableDefaultConstraintViolation();
         for (var violation : violations) {
-            String override = byPath.get(violation.path()).metadata().getErrorMessage();
-            String template = override == null || override.isEmpty() ? "{" + violation.code() + "}"
-                    : override.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
+            String declared = FormErrorMessages.declared(byPath.get(violation.path()).metadata(), violation.code());
+            String key = declared == null ? null : FormErrorMessages.key(declared);
+            String template = declared == null ? "{" + violation.code() + "}"
+                    : key != null ? "{" + key + "}"
+                    : declared.replace("\\", "\\\\").replace("{", "\\{").replace("}", "\\}")
                     .replace("$", "\\$");
             var builder = context.buildConstraintViolationWithTemplate(template);
             var path = byPath.get(violation.path()).fields();
@@ -223,6 +226,10 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
             String[] parts = option.split(":", 2);
             return new SelectRadioOption(parts[0].trim(), parts.length > 1 ? parts[1].trim() : parts[0].trim());
         }).toList());
+        Annotation input = field.isAnnotationPresent(SelectInput.class)
+                ? field.getAnnotation(SelectInput.class) : field.isAnnotationPresent(RadioInput.class)
+                ? field.getAnnotation(RadioInput.class) : field.getAnnotation(CheckboxInput.class);
+        FormErrorMessages.read(input, metadata, prefix + field.getName());
         return metadata;
     }
 

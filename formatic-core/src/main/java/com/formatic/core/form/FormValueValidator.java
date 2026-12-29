@@ -189,8 +189,8 @@ public final class FormValueValidator {
     }
 
     private static void add(List<FormValueViolation> result, FormFieldMetadata field, String code, String message) {
-        result.add(new FormValueViolation(field.getName(), "formatic." + code,
-                hasText(field.getErrorMessage()) ? field.getErrorMessage() : message));
+        String declared = FormErrorMessages.declared(field, code);
+        result.add(new FormValueViolation(field.getName(), "formatic." + code, declared != null ? declared : message));
     }
 
     private static boolean hasText(String value) {

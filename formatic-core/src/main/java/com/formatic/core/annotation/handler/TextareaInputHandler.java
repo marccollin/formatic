@@ -35,7 +35,6 @@ public class TextareaInputHandler extends BaseFormFieldHandler<TextareaInput> {
         metadata.setCols(annotation.cols());
         metadata.setWrap(annotation.wrap());
 
-        //metadata.setErrorMessage(annotation.errorMessage());
     }
 
 }

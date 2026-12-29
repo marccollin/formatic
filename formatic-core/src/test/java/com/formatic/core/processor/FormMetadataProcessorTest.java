@@ -350,7 +350,10 @@ class FormMetadataProcessorTest {
                         minLength = 2,
                         maxLength = 120,
                         pattern = "\\\\d+",
-                        errorMessage = "Invalid value"%s
+                        errorMessage = "Invalid value",
+                        requiredMessage = "#{value.required}",
+                        lengthMessage = "Wrong length",
+                        patternMessage = "Digits only"%s
                     )
                     private String custom;
 
@@ -387,7 +390,9 @@ class FormMetadataProcessorTest {
                         maxLength = 120,
                         rows = 8,
                         cols = 60,
-                        wrap = "%s"
+                        wrap = "%s",
+                        errorMessage = "#{details.invalid}",
+                        lengthMessage = "Too long"
                     )
                     private String details;
                 }

@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 class FormaticValidatedTest {
     private static final ValidatorFactory FACTORY = Validation.buildDefaultValidatorFactory();
@@ -355,5 +356,34 @@ class FormaticValidatedTest {
     @FormaticValidated
     static class DuplicateRoot {
         @NestedForm @Valid private Grouped child;
+    }
+
+    @FormaticValidated
+    static class RuleMessages {
+        @TextInput(required = true, minLength = 3, requiredMessage = "Name is required.",
+                lengthMessage = "#{formatic.email}", errorMessage = "Invalid name.") private String name;
+        @TextInput(pattern = "[0-9]+", errorMessage = "Digits only.") private String code;
+        @SelectInput(options = {"a:A", "b:B"}, choiceMessage = "#{missing.choice.key}") private String choice;
+        @NumberInput(min = 1, max = 5, rangeMessage = "Between 1 and 5.", formatMessage = "Not a number.")
+        private Double score;
+    }
+
+    @Test
+    void ruleSpecificMessagesTakePrecedenceOverErrorMessage() {
+        var dto = new RuleMessages();
+        assertThat(validator.validate(dto)).extracting(v -> v.getMessage()).containsExactly("Name is required.");
+        dto.name = "ab";
+        dto.code = "x";
+        dto.choice = "forged";
+        dto.score = 9.0;
+        assertThat(validator.validate(dto)).extracting(v -> v.getPropertyPath().toString(), v -> v.getMessage())
+                .containsExactlyInAnyOrder(
+                        //A #{key} message is a Bean Validation message key, resolved like the defaults.
+                        tuple("name", "Must be a valid email address."),
+                        //No rule-specific message: errorMessage applies, literally.
+                        tuple("code", "Digits only."),
+                        //A key without a message is left as the key, as Bean Validation does.
+                        tuple("choice", "{missing.choice.key}"),
+                        tuple("score", "Between 1 and 5."));
     }
 }

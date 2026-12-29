@@ -32,6 +32,8 @@ public class FormFieldMetadata {
     private String displayCondition;
     private String pattern;
     private String errorMessage;
+    /** Rule-specific server-side messages, keyed by {@link FormErrorMessages} kind. */
+    private Map<String, String> ruleMessages = new TreeMap<>();
     private String defaultValue;
     private FormDataValue typedDefaultValue;
 
@@ -99,6 +101,7 @@ public class FormFieldMetadata {
         this.displayCondition = source.displayCondition;
         this.pattern = source.pattern;
         this.errorMessage = source.errorMessage;
+        this.ruleMessages = new TreeMap<>(source.ruleMessages);
         this.defaultValue = source.defaultValue;
         this.typedDefaultValue = source.typedDefaultValue;
         this.title = source.title;
@@ -394,6 +397,27 @@ public class FormFieldMetadata {
 
     public void setErrorMessage(String errorMessage) {
         this.errorMessage = errorMessage;
+    }
+
+    /**
+     * Rule-specific server-side messages, keyed by kind ({@code required}, {@code pattern},
+     * {@code length}, {@code range}, {@code format}, {@code choice}). Unmodifiable view.
+     */
+    public Map<String, String> getRuleMessages() {
+        return Collections.unmodifiableMap(ruleMessages);
+    }
+
+    public void setRuleMessages(Map<String, String> ruleMessages) {
+        this.ruleMessages = ruleMessages == null ? new TreeMap<>() : new TreeMap<>(ruleMessages);
+    }
+
+    /** Sets the message of one rule kind; a null or empty message removes it. */
+    public void setRuleMessage(String kind, String message) {
+        if (message == null || message.isEmpty()) {
+            ruleMessages.remove(kind);
+        } else {
+            ruleMessages.put(kind, message);
+        }
     }
 
     public String getDefaultValue() {

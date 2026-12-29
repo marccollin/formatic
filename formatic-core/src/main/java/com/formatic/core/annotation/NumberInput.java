@@ -33,8 +33,6 @@ public @interface NumberInput {
 
     double step() default Double.NaN;
 
-    String errorMessage() default "";
-
     /**
      * Shows the field only while another field of the same form (or of the same nested DTO)
      * matches this condition: {@code field}, {@code !field}, {@code field=a,b} or
@@ -56,4 +54,32 @@ public @interface NumberInput {
      * plain text or a {@code #{key}} message key. Empty means no help text.
      */
     String helpText() default "";
+
+    /**
+     * Message of every server-side validation error of this field (see {@code @FormaticValidated}),
+     * unless a rule-specific message below is set. Plain text is used literally; a
+     * {@code #{key}} is a message key resolved for the request locale. Empty means the default
+     * message of each rule.
+     */
+    String errorMessage() default "";
+
+    /**
+     * Server-side message when a required value is missing; takes precedence over
+     * {@link #errorMessage()}. Plain text or a {@code #{key}} message key; empty means none.
+     */
+    String requiredMessage() default "";
+
+    /**
+     * Server-side message when the value is outside {@code min}/{@code max} or off {@code step};
+     * takes precedence over {@link #errorMessage()}. Plain text or a {@code #{key}} message key;
+     * empty means none.
+     */
+    String rangeMessage() default "";
+
+    /**
+     * Server-side message when the value is not well-formed (email, URL, color, date or time,
+     * number); takes precedence over {@link #errorMessage()}. Plain text or a {@code #{key}}
+     * message key; empty means none.
+     */
+    String formatMessage() default "";
 }
