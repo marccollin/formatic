@@ -2,7 +2,6 @@ package com.formatic.core.form;
 
 import com.formatic.core.annotation.FieldGroup;
 import com.formatic.core.annotation.Form;
-import com.formatic.core.annotation.FormTitle;
 import com.formatic.core.annotation.NestedForm;
 import com.formatic.core.annotation.TextInput;
 import com.formatic.core.annotation.handler.TextInputHandler;
@@ -129,25 +128,13 @@ class FormGroupsTest {
         assertThat(fields.get(0).getGroupLegend()).isEqualTo("#{customer.identity}");
     }
 
-    @SuppressWarnings("removal")
-    @FormTitle("Legacy")
-    static class Legacy {}
-
-    @SuppressWarnings("removal")
-    @Form(title = "New")
-    @FormTitle("Legacy")
-    static class Both {}
-
     @Form
     static class Untitled {}
 
     @Test
-    void findsTheTitleOnFormOrOnTheDeprecatedAnnotation() {
+    void findsTheTitleOnForm() {
         assertThat(FormTitleResolver.find(Customer.class)).contains("Customer");
-        assertThat(FormTitleResolver.find(Legacy.class)).contains("Legacy");
         assertThat(FormTitleResolver.find(Untitled.class)).isEmpty();
-        assertThatThrownBy(() -> FormTitleResolver.find(Both.class))
-                .isInstanceOf(ConstraintValidationException.class)
-                .hasMessageContaining("not both");
+        assertThat(FormTitleResolver.find(FormGroupsTest.class)).isEmpty();
     }
 }

@@ -1,7 +1,6 @@
 package com.formatic.core.form;
 
 import com.formatic.core.annotation.Form;
-import com.formatic.core.annotation.FormTitle;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -16,8 +15,6 @@ public class FormTitleResolver {
     /**
      * The declared title ready to display: plain text as declared, a {@code #{key}} through
      * the lookup. Empty when the form declares none or the key has no message (logged).
-     *
-     * @throws ConstraintValidationException if the class declares both annotations
      */
     public static Optional<String> resolve(Class<?> formClass, Locale locale,
                                            BiFunction<String, Locale, Optional<String>> messages) {
@@ -48,22 +45,14 @@ public class FormTitleResolver {
     }
 
     /**
-     * The title as declared, plain text or {@code #{key}}, by {@link Form#title()} or by the deprecated
-     * {@link com.formatic.core.annotation.FormTitle}, or empty when there is none.
-     *
-     * @throws ConstraintValidationException if the class declares both annotations
+     * The title as declared by {@link Form#title()}, plain text or {@code #{key}}, or empty when
+     * there is none.
      */
-    @SuppressWarnings("removal")
     public static Optional<String> find(Class<?> formClass) {
         Objects.requireNonNull(formClass, "formClass");
 
         Form form = formClass.getAnnotation(Form.class);
-        var legacy = formClass.getAnnotation(FormTitle.class);
-        if (form != null && legacy != null) {
-            throw new ConstraintValidationException(formClass.getName()
-                    + ": use @Form(title = ...) instead of @FormTitle, not both");
-        }
-        String title = form != null ? form.title() : legacy != null ? legacy.value() : "";
+        String title = form != null ? form.title() : "";
         return title.isBlank() ? Optional.empty() : Optional.of(title);
     }
 }
