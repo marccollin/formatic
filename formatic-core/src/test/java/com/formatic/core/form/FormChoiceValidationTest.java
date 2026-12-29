@@ -3,9 +3,11 @@ package com.formatic.core.form;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -51,8 +53,8 @@ class FormChoiceValidationTest {
     @Test
     void acceptsKnownStringMappedJavaTypes() {
         var field = choice(FormDataType.STRING);
-        var id = java.util.UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
-        var date = java.time.LocalDate.of(2024, 2, 29);
+        var id = UUID.fromString("123e4567-e89b-12d3-a456-426614174000");
+        var date = LocalDate.of(2024, 2, 29);
         field.setOptions(List.of(new SelectRadioOption(id.toString(), "ID"),
                 new SelectRadioOption(date.toString(), "Date")));
         assertThat(validate(field, id)).isEmpty();

@@ -1,5 +1,9 @@
 package com.formatic.core.form;
 
+import com.formatic.core.annotation.FormInput;
+
+import java.lang.annotation.Annotation;
+import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -57,9 +61,9 @@ public final class FormDisplayConditions {
      *
      * @throws ConstraintValidationException if the expression is malformed
      */
-    public static String resolve(java.lang.reflect.Field field, String prefix, String location) {
-        for (java.lang.annotation.Annotation annotation : field.getAnnotations()) {
-            if (!annotation.annotationType().isAnnotationPresent(com.formatic.core.annotation.FormInput.class)) {
+    public static String resolve(Field field, String prefix, String location) {
+        for (Annotation annotation : field.getAnnotations()) {
+            if (!annotation.annotationType().isAnnotationPresent(FormInput.class)) {
                 continue;
             }
             String expression;

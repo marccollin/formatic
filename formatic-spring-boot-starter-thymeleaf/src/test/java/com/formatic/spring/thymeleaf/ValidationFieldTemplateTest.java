@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -184,7 +185,7 @@ class ValidationFieldTemplateTest {
         }
 
         private void addField(String layout, String kind, boolean help, Model model) {
-            FormFieldType type = FormFieldType.valueOf(kind.split("-")[0].toUpperCase(java.util.Locale.ROOT));
+            FormFieldType type = FormFieldType.valueOf(kind.split("-")[0].toUpperCase(Locale.ROOT));
             FormFieldMetadata field = new FormFieldMetadata("value", type, "Value", 0);
             field.setMultiple(kind.endsWith("-multiple"));
             field.setHelpText(help ? "Helpful <hint>" : "");

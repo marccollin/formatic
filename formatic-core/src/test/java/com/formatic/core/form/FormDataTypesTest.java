@@ -6,6 +6,7 @@ import com.formatic.core.builder.BytecodeFormFieldMetadataBuilder;
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +45,7 @@ class FormDataTypesTest {
         var handler = new TextInputHandler() {
             @Override
             protected void processSpecificAttributes(TextInput annotation, FormFieldMetadata metadata,
-                                                     java.lang.reflect.Field field) {
+                                                     Field field) {
                 super.processSpecificAttributes(annotation, metadata, field);
                 metadata.setDataType(FormDataType.STRING);
             }

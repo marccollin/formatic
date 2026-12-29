@@ -10,6 +10,11 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -186,14 +191,14 @@ class FormaticValidatedTest {
         var dto = new Choices();
         dto.count = 3;
         dto.payment = "forged";
-        dto.interests = java.util.List.of("java", "forged");
+        dto.interests = List.of("java", "forged");
         assertThat(validator.validate(dto)).extracting(v -> v.getPropertyPath().toString())
                 .containsExactlyInAnyOrder("count", "payment", "interests");
         dto.count = 1;
         dto.payment = "cash";
-        dto.interests = java.util.List.of("java");
+        dto.interests = List.of("java");
         assertThat(validator.validate(dto)).isEmpty();
-        dto.interests = java.util.List.of();
+        dto.interests = List.of();
         assertThat(validator.validate(dto)).extracting(v -> v.getMessageTemplate())
                 .containsExactly("{formatic.required}");
     }
@@ -209,7 +214,7 @@ class FormaticValidatedTest {
         @SelectInput(options = {"1:One", "2:Two"}) private Integer count;
         @RadioInput(options = {"cash:Cash", "card:Card"}) private String payment;
         @CheckboxInput(required = true, options = {"java:Java", "web:Web"})
-        private java.util.List<String> interests;
+        private List<String> interests;
     }
 
     @FormaticValidated
@@ -242,15 +247,15 @@ class FormaticValidatedTest {
     @Test
     void temporalConstraintsUseLocalTypesAndNestedPropertyPaths() {
         var dto = new TemporalRoot();
-        dto.appointment.date = java.time.LocalDate.of(2023, 12, 31);
-        dto.appointment.time = java.time.LocalTime.NOON;
+        dto.appointment.date = LocalDate.of(2023, 12, 31);
+        dto.appointment.time = LocalTime.NOON;
         dto.appointment.local = "2024-02-30T12:00";
         assertThat(validator.validate(dto)).extracting(v -> v.getPropertyPath().toString())
                 .containsExactlyInAnyOrder("appointment.date", "appointment.time", "appointment.local");
         assertThat(validator.validate(dto)).extracting(v -> v.getMessageTemplate())
                 .containsExactlyInAnyOrder("{formatic.temporalMin}", "{formatic.timeRange}", "{formatic.temporal}");
-        dto.appointment.date = java.time.LocalDate.of(2024, 2, 29);
-        dto.appointment.time = java.time.LocalTime.MIDNIGHT;
+        dto.appointment.date = LocalDate.of(2024, 2, 29);
+        dto.appointment.time = LocalTime.MIDNIGHT;
         dto.appointment.local = "2024-02-29T12:00";
         assertThat(validator.validate(dto)).isEmpty();
     }
@@ -270,16 +275,16 @@ class FormaticValidatedTest {
 
     static class Appointment {
         @DateInput(required = true, min = "2024-01-01", max = "2024-12-31")
-        private java.time.LocalDate date;
+        private LocalDate date;
         @TimeInput(min = "22:00", max = "06:00")
-        private java.time.LocalTime time;
+        private LocalTime time;
         @DateTimeInput(min = "2024-01-01T00:00", max = "2024-12-31T23:59")
         private String local;
     }
 
     @FormaticValidated
     static class UnsupportedTemporalType {
-        @DateInput private java.time.Instant date;
+        @DateInput private Instant date;
     }
 
     @FormaticValidated
@@ -290,18 +295,18 @@ class FormaticValidatedTest {
     @Test
     void temporalStepsProduceInterpolatedNestedFieldViolations() {
         var dto = new TemporalSteppedRoot();
-        dto.appointment.date = java.time.LocalDate.of(1970, 1, 2);
+        dto.appointment.date = LocalDate.of(1970, 1, 2);
         dto.appointment.time = "09:30:30";
-        dto.appointment.local = java.time.LocalDateTime.of(2024, 3, 1, 0, 1);
+        dto.appointment.local = LocalDateTime.of(2024, 3, 1, 0, 1);
         assertThat(validator.validate(dto)).extracting(v -> v.getPropertyPath().toString())
                 .containsExactlyInAnyOrder("appointment.date", "appointment.time", "appointment.local");
         assertThat(validator.validate(dto)).allSatisfy(v -> {
             assertThat(v.getMessageTemplate()).isEqualTo("{formatic.temporalStep}");
             assertThat(v.getMessage()).isEqualTo("Must align with the configured temporal step.");
         });
-        dto.appointment.date = java.time.LocalDate.of(1970, 1, 3);
+        dto.appointment.date = LocalDate.of(1970, 1, 3);
         dto.appointment.time = "09:31";
-        dto.appointment.local = java.time.LocalDateTime.of(2024, 3, 1, 0, 0);
+        dto.appointment.local = LocalDateTime.of(2024, 3, 1, 0, 0);
         assertThat(validator.validate(dto)).isEmpty();
     }
 
@@ -311,9 +316,9 @@ class FormaticValidatedTest {
     }
 
     static class TemporalStepped {
-        @DateInput(step = "2") private java.time.LocalDate date;
+        @DateInput(step = "2") private LocalDate date;
         @TimeInput(step = "60", defaultValue = "09:30") private String time;
-        @DateTimeInput(step = "120", min = "2024-02-29T23:58") private java.time.LocalDateTime local;
+        @DateTimeInput(step = "120", min = "2024-02-29T23:58") private LocalDateTime local;
     }
 
     @FormaticValidated

@@ -2,9 +2,15 @@ package com.formatic.core.form;
 
 import java.lang.reflect.Array;
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 /** Typed static-choice membership without coercing submitted JSON value kinds. */
 final class FormChoiceValues {
@@ -66,9 +72,9 @@ final class FormChoiceValues {
         return switch (type) {
             case STRING -> value instanceof Enum<?> choice ? choice.name()
                     : value instanceof CharSequence || value instanceof Character
-                    || value instanceof java.util.UUID || value instanceof java.time.LocalDate
-                    || value instanceof java.time.LocalTime || value instanceof java.time.LocalDateTime
-                    || value instanceof java.time.OffsetDateTime || value instanceof java.time.Instant
+                    || value instanceof UUID || value instanceof LocalDate
+                    || value instanceof LocalTime || value instanceof LocalDateTime
+                    || value instanceof OffsetDateTime || value instanceof Instant
                     ? value.toString() : null;
             case BOOLEAN -> value instanceof Boolean ? value : null;
             case INTEGER, NUMBER -> {

@@ -15,7 +15,12 @@ import jakarta.validation.ValidationException;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -95,7 +100,7 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
         }
         for (Class<?> current = type; current != Object.class && current != null; current = current.getSuperclass()) {
             for (Field field : current.getDeclaredFields()) {
-                var inputs = java.util.Arrays.stream(field.getAnnotations())
+                var inputs = Arrays.stream(field.getAnnotations())
                         .filter(annotation -> annotation.annotationType().isAnnotationPresent(FormInput.class)).toList();
                 boolean nested = field.isAnnotationPresent(NestedForm.class);
                 if (!nested && inputs.isEmpty()) {
@@ -110,8 +115,8 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
                     Class<?> child = field.getType();
                     if (!inputs.isEmpty() || child.isPrimitive() || child.isArray() || child.isInterface()
                             || child.getPackageName().startsWith("java.") || child.isEnum()
-                            || java.util.Collection.class.isAssignableFrom(child)
-                            || java.util.Map.class.isAssignableFrom(child)) {
+                            || Collection.class.isAssignableFrom(child)
+                            || Map.class.isAssignableFrom(child)) {
                         throw new ConstraintDeclarationException(prefix + field.getName() + ": unsupported nested form");
                     }
                     if (child.isAnnotationPresent(FormaticValidated.class)) {
@@ -154,9 +159,9 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
                                 + ": text control requires a CharSequence field");
                     }
                     Class<?> temporalType = switch (metadata.getType()) {
-                        case DATE -> java.time.LocalDate.class;
-                        case TIME -> java.time.LocalTime.class;
-                        case DATETIME_LOCAL -> java.time.LocalDateTime.class;
+                        case DATE -> LocalDate.class;
+                        case TIME -> LocalTime.class;
+                        case DATETIME_LOCAL -> LocalDateTime.class;
                         default -> null;
                     };
                     if (temporalType != null && field.getType() != temporalType
@@ -211,7 +216,7 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
             provider = annotation.optionsProvider();
             options = annotation.options();
             required = annotation.required();
-            multiple = java.util.Collection.class.isAssignableFrom(field.getType()) || field.getType().isArray();
+            multiple = Collection.class.isAssignableFrom(field.getType()) || field.getType().isArray();
             type = FormFieldType.CHECKBOX;
         }
         if (!provider.isEmpty()) {
@@ -222,7 +227,7 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
         metadata.setRequired(required);
         metadata.setMultiple(multiple);
         FormDataTypes.infer(metadata, field.getGenericType());
-        metadata.setOptions(java.util.Arrays.stream(options).map(option -> {
+        metadata.setOptions(Arrays.stream(options).map(option -> {
             String[] parts = option.split(":", 2);
             return new SelectRadioOption(parts[0].trim(), parts.length > 1 ? parts[1].trim() : parts[0].trim());
         }).toList());

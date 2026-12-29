@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class BytecodeFormFieldMetadataBuilder implements FormFieldMetadataBuilder {
@@ -35,7 +36,7 @@ public class BytecodeFormFieldMetadataBuilder implements FormFieldMetadataBuilde
 
     public BytecodeFormFieldMetadataBuilder(List<FormFieldAnnotationHandler<?>> handlers, FieldIdStyle idStyle) {
         this.handlers = handlers;
-        this.idStyle = java.util.Objects.requireNonNull(idStyle, "idStyle");
+        this.idStyle = Objects.requireNonNull(idStyle, "idStyle");
         this.byteBuddy = new ByteBuddy();
         log.info("BytecodeFormFieldMetadataBuilder initialized with {} handlers", handlers.size());
     }

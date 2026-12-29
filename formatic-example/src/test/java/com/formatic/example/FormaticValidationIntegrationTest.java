@@ -12,6 +12,7 @@ import com.formatic.core.annotation.TimeInput;
 import com.formatic.validation.jakarta.FormaticValidated;
 import jakarta.validation.Valid;
 import org.junit.jupiter.api.Test;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
@@ -21,6 +22,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.time.LocalDate;
+
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -78,12 +82,12 @@ class FormaticValidationIntegrationTest {
                             .param("email", "invalid").param("url", "/relative")
                             .param("phone", "1").param("color", "red"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$", org.hamcrest.Matchers.containsInAnyOrder("email", "url", "phone", "color")));
+                    .andExpect(jsonPath("$", containsInAnyOrder("email", "url", "phone", "color")));
             mvc.perform(post("/json").contentType("application/json").content("""
                     {"address":{"street":"Main"},"email":"invalid","url":"/relative","phone":"1","color":"red"}
                     """))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$", org.hamcrest.Matchers.containsInAnyOrder("email", "url", "phone", "color")));
+                    .andExpect(jsonPath("$", containsInAnyOrder("email", "url", "phone", "color")));
             mvc.perform(post("/html").param("address.street", "Main")
                             .param("email", "user@example.com").param("url", "https://example.com")
                             .param("phone", "call reception").param("color", "#aB12fF"))
@@ -200,12 +204,12 @@ class FormaticValidationIntegrationTest {
         public void setCategory(String category) { this.category = category; }
         @NestedForm private Address address = new Address();
         @DateInput(min = "2024-01-01", max = "2024-12-31")
-        @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
-        private java.time.LocalDate date;
+        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+        private LocalDate date;
         public Address getAddress() { return address; }
         public void setAddress(Address address) { this.address = address; }
-        public java.time.LocalDate getDate() { return date; }
-        public void setDate(java.time.LocalDate date) { this.date = date; }
+        public LocalDate getDate() { return date; }
+        public void setDate(LocalDate date) { this.date = date; }
     }
 
     public static class Address {

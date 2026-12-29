@@ -8,6 +8,7 @@ import com.formatic.core.form.FormMetadataNaming;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -30,7 +31,7 @@ public class ReflectionFormFieldMetadataBuilder  implements FormFieldMetadataBui
 
     public ReflectionFormFieldMetadataBuilder(List<FormFieldAnnotationHandler<?>> handlers, FieldIdStyle idStyle) {
         this.handlers = handlers;
-        this.idStyle = java.util.Objects.requireNonNull(idStyle, "idStyle");
+        this.idStyle = Objects.requireNonNull(idStyle, "idStyle");
     }
 
     public List<FormFieldMetadata> buildMetadata(Class<?> clazz) {

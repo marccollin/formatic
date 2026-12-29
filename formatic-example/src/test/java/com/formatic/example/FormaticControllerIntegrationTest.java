@@ -41,6 +41,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,6 +54,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -121,12 +123,12 @@ class FormaticControllerIntegrationTest {
                         .param("birthDate", "not-a-date"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("bootstrap/forms/vertical/form-base"))
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.model()
+                .andExpect(model()
                         .attributeHasFieldErrors("formData", "birthDate"))
                 .andExpect(content().string(containsString("id=\"birthDate-errors\"")))
                 .andExpect(content().string(containsString("aria-invalid=\"true\"")))
                 .andExpect(content().string(containsString("value=\"H2X 1Y4\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Form submitted successfully"))));
+                .andExpect(content().string(not(containsString("Form submitted successfully"))));
     }
 
     @Test
@@ -343,7 +345,7 @@ class FormaticControllerIntegrationTest {
                     .andExpect(status().isOk())
                     .andReturn().getResponse().getContentAsString();
             assertThat(html).contains("<title>" + expected[2] + "</title>")
-                    .containsPattern("<h[12][^>]*>" + java.util.regex.Pattern.quote((String) expected[2]) + "</h[12]>")
+                    .containsPattern("<h[12][^>]*>" + Pattern.quote((String) expected[2]) + "</h[12]>")
                     .doesNotContain("#{editor.title}");
         }
     }

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -45,7 +46,7 @@ class FormFieldLabelsTest {
         visa.setDisabled(true);
         var cash = new SelectRadioOption("cash", "Cash");
         field.setOptions(List.of(visa, cash));
-        java.util.Map<String, String> french = java.util.Map.of("payment.placeholder", "Choisir",
+        Map<String, String> french = Map.of("payment.placeholder", "Choisir",
                 "payment.help", "Aide", "payment.title", "Info-bulle", "payment.visa", "Carte Visa");
 
         var resolved = FormFieldLabels.resolve(List.of(field), Locale.FRENCH,

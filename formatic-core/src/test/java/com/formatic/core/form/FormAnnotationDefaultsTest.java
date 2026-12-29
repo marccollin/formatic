@@ -7,6 +7,7 @@ import com.formatic.core.annotation.handler.CheckBoxHandler;
 import com.formatic.core.annotation.handler.PasswordInputHandler;
 import com.formatic.core.annotation.handler.SelectInputHandler;
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
+import com.formatic.core.service.OptionsProviderService;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
@@ -18,7 +19,7 @@ import static org.mockito.Mockito.mock;
 class FormAnnotationDefaultsTest {
     @Test
     void preparesSelectAndCheckboxDefaultsWithoutGuessingTheirTypes() {
-        var options = mock(com.formatic.core.service.OptionsProviderService.class);
+        var options = mock(OptionsProviderService.class);
         var fields = new ReflectionFormFieldMetadataBuilder(List.of(
                 new SelectInputHandler(options), new CheckBoxHandler(options), new PasswordInputHandler()))
                 .buildMetadata(Defaults.class);

@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -24,11 +25,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -80,11 +84,11 @@ class NestedFormBindingTest {
     @MethodSource("cases")
     void rendersNullNestedDtoWithoutChangingItsInitializationContract(String layout, FieldIdStyle style) throws Exception {
         mvc.perform(get("/nested-test").param("layout", layout).param("style", style.name()).param("empty", "true"))
-                .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"address.street\"")));
+                .andExpect(status().isOk()).andExpect(content().string(containsString("name=\"address.street\"")));
     }
 
     @ParameterizedTest
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"bootstrap/forms/vertical", "bootstrap/forms/horizontal",
+    @ValueSource(strings = {"bootstrap/forms/vertical", "bootstrap/forms/horizontal",
             "tailwind/forms/vertical", "tailwind/forms/horizontal", "bulma/forms/vertical", "bulma/forms/horizontal"})
     void everyStarterTemplateShowsTheSuccessMessageAndTheTitle(String layout) throws Exception {
         String html = mvc.perform(get("/nested-test").param("layout", layout)
@@ -129,7 +133,7 @@ class NestedFormBindingTest {
         }
 
         private String render(String layout, FieldIdStyle style, Model model) {
-            OptionsProviderService options = org.mockito.Mockito.mock(OptionsProviderService.class);
+            OptionsProviderService options = mock(OptionsProviderService.class);
             List<FormFieldMetadata> fields = new ReflectionFormFieldMetadataBuilder(List.of(
                     new TextInputHandler(), new SelectInputHandler(options), new CheckBoxHandler(options),
                     new RadioInputHandler(options), new FileInputHandler()), style).buildMetadata(Customer.class);
@@ -151,7 +155,7 @@ class NestedFormBindingTest {
         @CheckboxInput private boolean newsletter;
         @RadioInput(options = {"visa:Visa", "cash:Cash"}) private String payment;
         @CheckboxInput(options = {"sport:Sport", "music:Music"}) private List<String> interests;
-        @FileInput private org.springframework.web.multipart.MultipartFile upload;
+        @FileInput private MultipartFile upload;
         public String getStreet() { return street; }
         public void setStreet(String street) { this.street = street; }
         public String getCity() { return city; }
@@ -162,7 +166,7 @@ class NestedFormBindingTest {
         public void setPayment(String payment) { this.payment = payment; }
         public List<String> getInterests() { return interests; }
         public void setInterests(List<String> interests) { this.interests = interests; }
-        public org.springframework.web.multipart.MultipartFile getUpload() { return upload; }
-        public void setUpload(org.springframework.web.multipart.MultipartFile upload) { this.upload = upload; }
+        public MultipartFile getUpload() { return upload; }
+        public void setUpload(MultipartFile upload) { this.upload = upload; }
     }
 }
