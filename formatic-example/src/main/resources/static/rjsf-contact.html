@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Validated contact with RJSF</title>
+    <link crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" rel="stylesheet">
+</head>
+<body class="container py-4">
+<!--
+  React JSON Schema Form (RJSF) demo: the schema and the UI schema come from
+  GET api/forms/validated-contact/rjsf (Formatic's RJSF exporter), and the form posts
+  JSON to POST api/validated-contact, which validates it on the server.
+  React and RJSF are loaded from a CDN with pinned versions; no build step is needed.
+-->
+<div class="alert alert-success d-none" id="success" role="status">Contact received (not saved).</div>
+<div class="alert alert-danger d-none" id="failure" role="alert"></div>
+<div id="form"><p>Loading…</p></div>
+
+<script type="module">
+    import React from "https://esm.sh/react@18.3.1";
+    import {createRoot} from "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1";
+    import Form from "https://esm.sh/@rjsf/core@5.24.13?deps=react@18.3.1,react-dom@18.3.1";
+    import {customizeValidator} from "https://esm.sh/@rjsf/validator-ajv8@5.24.13?deps=ajv@8.21.0";
+    import Ajv2020 from "https://esm.sh/ajv@8.21.0/dist/2020";
+
+    //Formatic exports JSON Schema Draft 2020-12: RJSF's default Ajv validator only knows draft-07.
+    const validator = customizeValidator({AjvClass: Ajv2020});
+
+    const root = createRoot(document.getElementById("form"));
+    const success = document.getElementById("success");
+    const failure = document.getElementById("failure");
+
+    //Server errors keyed by dotted field path, in RJSF's extraErrors shape.
+    function extraErrors(errors) {
+        const result = {};
+        for (const error of errors) {
+            if (!error.field) {
+                continue;
+            }
+            let node = result;
+            for (const segment of error.field.split(".")) {
+                node = node[segment] ??= {};
+            }
+            (node.__errors ??= []).push(error.message);
+        }
+        return result;
+    }
+
+    function render(definition, formData, serverErrors) {
+        root.render(React.createElement(Form, {
+            schema: definition.schema,
+            uiSchema: definition.uiSchema,
+            validator,
+            formData,
+            extraErrors: serverErrors,
+            //Start choices empty, as the HTML renderers do, and drop the values of hidden fields.
+            experimental_defaultFormStateBehavior: {constAsDefaults: "never"},
+            omitExtraData: true,
+            liveOmit: true,
+            onSubmit: ({formData}) => submit(definition, formData)
+        }));
+    }
+
+    async function submit(definition, formData) {
+        success.classList.add("d-none");
+        failure.classList.add("d-none");
+        const response = await fetch("api/validated-contact", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(formData)
+        });
+        const body = await response.json();
+        if (body.accepted) {
+            success.classList.remove("d-none");
+            render(definition, formData, {});
+            return;
+        }
+        const global = body.errors.filter(error => !error.field).map(error => error.message);
+        if (global.length > 0) {
+            failure.textContent = global.join(" ");
+            failure.classList.remove("d-none");
+        }
+        render(definition, formData, extraErrors(body.errors));
+    }
+
+    const response = await fetch("api/forms/validated-contact/rjsf");
+    if (!response.ok) {
+        document.getElementById("form").textContent = "Cannot load the form definition.";
+    } else {
+        const definition = await response.json();
+        document.title = definition.schema.title ?? document.title;
+        document.documentElement.lang = navigator.language;
+        render(definition, {}, {});
+    }
+</script>
+</body>
+</html>

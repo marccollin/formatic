@@ -515,6 +515,13 @@ settings matter:
       experimental_defaultFormStateBehavior={{ constAsDefaults: "never" }} />
 ```
 
+The example application has a working page with these settings:
+`/rjsf-contact.html` loads React 18 and RJSF 5.24.13 from a CDN, reads the
+`ValidatedContactForm` definition from `GET /api/forms/validated-contact/rjsf`,
+posts the data to `POST /api/validated-contact`, and shows the server's field
+errors with RJSF's `extraErrors`. See
+`formatic-example/src/main/resources/static/rjsf-contact.html`.
+
 ### Mapping and limitations
 
 RJSF-specific output belongs in `uiSchema`, not JSON Schema. Preserve field

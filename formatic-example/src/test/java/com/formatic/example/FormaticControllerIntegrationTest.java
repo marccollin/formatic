@@ -281,6 +281,32 @@ class FormaticControllerIntegrationTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({"BOOTSTRAP,VERTICAL", "BOOTSTRAP,HORIZONTAL", "BULMA,VERTICAL", "BULMA,HORIZONTAL",
+            "TAILWIND,VERTICAL", "TAILWIND,HORIZONTAL"})
+    void starterTemplatesRenderTheConditionalCardGroup(String cardLibrary, String layout) throws Exception {
+        var editorFields = new ReflectionFormFieldMetadataBuilder(List.of(new TextInputHandler(),
+                new TextareaInputHandler(), new CheckBoxHandler(null), new RadioInputHandler(null)))
+                .buildMetadata(Editor.class);
+        when(reflectionBuilder.buildMetadata(Editor.class)).thenReturn(editorFields);
+        String html = mockMvc.perform(get("/form").locale(Locale.FRENCH)
+                        .param("class", Editor.class.getName())
+                        .param("cssLibrary", cardLibrary)
+                        .param("formLayout", layout)
+                        .param("mode", "REFLECTION"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String compact = html.replaceAll(">\\s+<", "><");
+        int open = compact.indexOf("data-formatic-group=\"card\"");
+        assertThat(open).isPositive();
+        String fieldset = compact.substring(compact.lastIndexOf("<fieldset", open), compact.indexOf("</fieldset>", open));
+        //Both fields are conditional, so the display-condition script hides the whole group for PayPal.
+        assertThat(fieldset).containsPattern("<legend[^>]*>Détails de la carte</legend>")
+                .contains("name=\"cardHolder\"", "name=\"cardNumber\"");
+        assertThat(fieldset.split("data-formatic-display-condition=\"paymentMethod=visa\"", -1)).hasSize(3);
+        assertThat(compact).contains("refreshGroups");
+    }
+
     /** A form with a plain-text title, for the starter templates. */
     @Form(title = "Plain <title>")
     public static class PlainTitleForm {

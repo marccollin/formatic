@@ -49,6 +49,12 @@ To try Formatic-derived server validation, open
 The same DTO is also accepted as JSON at `POST /api/validated-contact`; see
 the [validation example](docs/USER_GUIDE.md#runnable-validation-example).
 
+The same form also runs in the browser with React JSON Schema Form (RJSF) at
+[`http://localhost:8080/rjsf-contact.html`](http://localhost:8080/rjsf-contact.html):
+the page reads its schema from `GET /api/forms/validated-contact/rjsf` and posts
+JSON to `POST /api/validated-contact`. React and RJSF are loaded from a CDN, so
+the page needs an Internet connection.
+
 ## 📦 Installation
 
 Formatic is published on [Maven Central](https://central.sonatype.com/search?q=io.github.marccollin) under the group ID `io.github.marccollin`. No extra repository is needed beyond `mavenCentral()`.
@@ -109,7 +115,7 @@ For JSON Schema export and its supported subset, see the
 [JSON support guide](docs/JSON_SUPPORT.md#using-the-json-schema-exporter).
 The running example exposes the customer definition at
 `GET /api/forms/customer`, returning framework-neutral `{schema, ui}` with localized field
-labels. A frontend demo and JSON submission endpoint are not implemented yet.
+labels. For an RJSF frontend demo, see `http://localhost:8080/rjsf-contact.html` above.
 
 For server-side checks from the same annotations, see
 [`@FormaticValidated`](docs/USER_GUIDE.md#server-side-validation-with-formaticvalidated).

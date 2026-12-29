@@ -70,6 +70,34 @@ class ValidatedContactControllerIntegrationTest {
     }
 
     @Test
+    void exportsTheRjsfDefinitionWithLocalizedTextsAndTheConditionalField() throws Exception {
+        mvc.perform(get("/api/forms/validated-contact/rjsf").locale(java.util.Locale.FRENCH))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.schema.title").value("Validated contact"))
+                .andExpect(jsonPath("$.schema.properties.name.minLength").value(2))
+                .andExpect(jsonPath("$.schema.properties.email.format").value("email"))
+                .andExpect(jsonPath("$.schema.required[0]").value("name"))
+                //"Best time to call" exists and is required only while "Call me back" is checked.
+                .andExpect(jsonPath("$.schema.properties.callBackTime").doesNotExist())
+                .andExpect(jsonPath("$.schema.allOf[0].then.properties.callBackTime.type").value("string"))
+                .andExpect(jsonPath("$.uiSchema['ui:order'][4]").value("callBackTime"))
+                .andExpect(jsonPath("$.uiSchema['ui:submitButtonOptions'].submitText").value("Envoyer"));
+        mvc.perform(get("/api/forms/validated-contact/rjsf").locale(java.util.Locale.ENGLISH))
+                .andExpect(jsonPath("$.uiSchema['ui:submitButtonOptions'].submitText").value("Submit"));
+    }
+
+    @Test
+    void servesTheRjsfDemoPage() throws Exception {
+        mvc.perform(get("/rjsf-contact.html"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("api/forms/validated-contact/rjsf")))
+                .andExpect(content().string(containsString("api/validated-contact")))
+                .andExpect(content().string(containsString("@rjsf/core@5.24.13")))
+                .andExpect(content().string(containsString("customizeValidator({AjvClass: Ajv2020})")));
+    }
+
+    @Test
     void jsonReturnsFieldErrorsAndAcceptsValidValues() throws Exception {
         mvc.perform(post("/api/validated-contact").contentType(MediaType.APPLICATION_JSON)
                         .content("""
