@@ -14,6 +14,7 @@ import com.formatic.spring.render.FormRendererViewResolver;
 import com.formatic.spring.render.SpringFormRenderModels;
 import com.formatic.spring.render.SpringFormFieldLabels;
 import com.formatic.spring.render.SpringFormTexts;
+import com.formatic.validation.jakarta.FormaticHiddenValues;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.context.MessageSource;
@@ -59,6 +60,8 @@ public class ValidatedContactController {
     @PostMapping("/validated-contact")
     public ModelAndView submit(@Valid @ModelAttribute("formData") ValidatedContactForm form, BindingResult errors,
                                HttpServletRequest request, Locale locale) {
+        // A client can still send a value for a field hidden by its displayCondition: drop it.
+        FormaticHiddenValues.clear(form);
         return view(errors, request, locale, errors.hasErrors() ? null : "Contact received (not saved).");
     }
 
@@ -76,6 +79,7 @@ public class ValidatedContactController {
     @ResponseBody
     public ResponseEntity<ContactResponse> submitJson(@Valid @RequestBody ValidatedContactForm form,
                                                       BindingResult errors, Locale locale) {
+        FormaticHiddenValues.clear(form);
         if (errors.hasErrors()) {
             List<ContactError> fieldErrors = errors.getFieldErrors().stream()
                     .map(error -> new ContactError(error.getField(), messages.getMessage(error, locale))).toList();

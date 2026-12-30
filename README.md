@@ -17,7 +17,7 @@
 - Set a per-form submit button label with `@Form(submitLabel = ...)`, plain text or a `#{key}` message.
 - Add help text under a field with `helpText`, linked to it with `aria-describedby`.
 - Customize server-side validation messages per rule (`requiredMessage`, `lengthMessage`, …) or per field (`errorMessage`), as plain text or `#{key}` messages.
-- Show or hide fields with `displayCondition` (for example `displayCondition = "paymentMethod=visa"`); hidden fields are neither submitted nor validated.
+- Show or hide fields with `displayCondition` (for example `displayCondition = "paymentMethod=visa"`); hidden fields are neither submitted nor validated, and `FormaticHiddenValues.clear(form)` drops a value a client sends for one anyway.
 - Render HTML with your choice of template engine:
   - **Thymeleaf**: Spring Boot starter for Spring MVC, or a standalone renderer without Spring.
   - **JTE**: precompiled templates, usable standalone or as Spring MVC views.

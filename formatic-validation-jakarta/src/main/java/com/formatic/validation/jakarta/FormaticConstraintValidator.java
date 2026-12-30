@@ -13,6 +13,7 @@ import jakarta.validation.ConstraintValidatorContext;
 import jakarta.validation.ValidationException;
 
 import java.lang.annotation.Annotation;
+import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.time.LocalDate;
@@ -60,6 +61,11 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
             return List.copyOf(bindings);
         }
     };
+
+    /** The cached binding plan of a form class, shared with {@link FormaticHiddenValues}. */
+    static List<Binding> bindings(Class<?> type) {
+        return PLANS.get(type);
+    }
 
     @Override
     public boolean isValid(Object value, ConstraintValidatorContext context) {
@@ -238,7 +244,7 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
         return metadata;
     }
 
-    private record Binding(FormFieldMetadata metadata, List<Field> fields) {
+    record Binding(FormFieldMetadata metadata, List<Field> fields) {
         Object read(Object root) {
             Object value = root;
             try {
@@ -252,6 +258,28 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
             } catch (IllegalAccessException exception) {
                 throw new ValidationException(metadata.getName() + ": cannot read submission field", exception);
             }
+        }
+
+        /** Sets the field to {@code null}, or to its default for a primitive; skipped under a null parent. */
+        void clear(Object root) {
+            Object parent = root;
+            try {
+                for (Field field : fields.subList(0, fields.size() - 1)) {
+                    parent = field.get(parent);
+                    if (parent == null) {
+                        return;
+                    }
+                }
+                Field last = fields.getLast();
+                last.set(parent, defaultValue(last.getType()));
+            } catch (IllegalAccessException exception) {
+                throw new IllegalStateException(metadata.getName() + ": cannot clear an immutable field;"
+                        + " use FormaticHiddenValues.find instead", exception);
+            }
+        }
+
+        static Object defaultValue(Class<?> type) {
+            return type.isPrimitive() ? Array.get(Array.newInstance(type, 1), 0) : null;
         }
     }
 }
