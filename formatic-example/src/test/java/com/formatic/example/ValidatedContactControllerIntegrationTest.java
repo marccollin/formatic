@@ -144,6 +144,16 @@ class ValidatedContactControllerIntegrationTest {
     }
 
     @Test
+    void forgedValueOfAConditionallyHiddenFieldIsDropped() throws Exception {
+        // "Call me back" is unchecked, so a browser would not send "Best time to call".
+        mvc.perform(post("/validated-contact").param("name", "Alice").param("email", "alice@example.com")
+                        .param("callBackTime", "FORGED-VALUE"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Contact received (not saved).")))
+                .andExpect(content().string(not(containsString("FORGED-VALUE"))));
+    }
+
+    @Test
     void conditionalFieldIsRenderedWithItsConditionAndValidatedOnlyWhenShown() throws Exception {
         mvc.perform(get("/validated-contact"))
                 .andExpect(status().isOk())

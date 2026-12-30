@@ -923,7 +923,28 @@ RJSF exporters translate display conditions; see
 [JSON support](JSON_SUPPORT.md#display-conditions).
 
 Hiding a field is a usability aid, not authorization: a client can still submit
-a value for a hidden field, so check sensitive combinations in the application.
+a value for a hidden field, and that value reaches the form object unchecked.
+`FormaticHiddenValues` (in `formatic-validation-jakarta`) drops such values after
+binding:
+
+```java
+@PostMapping("/contact")
+public String submit(@Valid @ModelAttribute("formData") ContactForm form, BindingResult result) {
+    FormaticHiddenValues.clear(form);
+    ...
+}
+```
+
+`clear` sets each hidden field that holds a value to `null`, or to its default
+for a primitive, and returns the cleared paths (such as `billing.cardHolder`).
+`find` returns the same paths without changing anything, for example to reject
+the request instead, and also works on records, which `clear` refuses with an
+`IllegalStateException`. A field holds no value when it is `null`, an empty text,
+`false`, an empty collection or array, or a primitive at its default. This only
+concerns fields hidden by their condition: `@HiddenInput` fields are always
+submitted and are left alone. The form class must be one that
+`@FormaticValidated` supports. Still check sensitive combinations in the
+application.
 
 ### Form settings and field groups
 
