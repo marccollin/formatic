@@ -7,9 +7,6 @@ import com.formatic.core.form.FieldIdStyle;
 import com.formatic.core.form.FormGroups;
 import com.formatic.core.form.FormMetadataNaming;
 import com.formatic.core.service.OptionsProviderService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,7 +20,7 @@ import com.formatic.core.form.FormFieldMetadata;
 
 public class CompileTimeFormFieldMetadataBuilder implements FormFieldMetadataBuilder {
 
-    private static final Logger log = LoggerFactory.getLogger(CompileTimeFormFieldMetadataBuilder.class);
+    private static final System.Logger LOG = System.getLogger(CompileTimeFormFieldMetadataBuilder.class.getName());
 
     //Expected suffix of the generated class (e.g., UserFormFormMetadata)
     private static final String ACCESSOR_SUFFIX = "FormMetadata";
@@ -77,7 +74,7 @@ public class CompileTimeFormFieldMetadataBuilder implements FormFieldMetadataBui
             //Resolve dynamically option value (radio button, select... before caching
             List<FormFieldMetadata> resolvedMetadata = resolveDynamicOptions(metadata);
 
-            log.info("Loaded metadata for {}... Fields: {}", clazz.getSimpleName(), resolvedMetadata.size());
+            LOG.log(System.Logger.Level.INFO, "Loaded metadata for {0}... Fields: {1}", clazz.getSimpleName(), resolvedMetadata.size());
 
             //sort and put in a immuable list
             //Groups are checked on the final order
@@ -89,12 +86,12 @@ public class CompileTimeFormFieldMetadataBuilder implements FormFieldMetadataBui
         } catch (ConstraintValidationException e) {
             throw e;
         } catch (ClassNotFoundException e) {
-            log.warn("Generated metadata class {} not found for {}. Please ensure Annotation Processor is running.",
+            LOG.log(System.Logger.Level.WARNING, "Generated metadata class {0} not found for {1}. Please ensure Annotation Processor is running.",
                     accessorClassName, clazz.getSimpleName());
             return Collections.emptyList();
         } catch (Exception e) {
-            log.error("Failed to load or invoke getMetadata() on generated class {} for {}",
-                    accessorClassName, clazz.getSimpleName(), e);
+            LOG.log(System.Logger.Level.ERROR, () -> "Failed to load or invoke getMetadata() on generated class "
+                    + accessorClassName + " for " + clazz.getSimpleName(), e);
             return Collections.emptyList();
         }
     }
@@ -116,7 +113,8 @@ public class CompileTimeFormFieldMetadataBuilder implements FormFieldMetadataBui
                     resolvedMetadata.add(fieldMeta);
 
                 } catch (Exception e) {
-                    log.error("Failed to invoke provider method '{}' for field {}", providerName, fieldMeta.getName(), e);
+                    LOG.log(System.Logger.Level.ERROR, () -> "Failed to invoke provider method '" + providerName
+                            + "' for field " + fieldMeta.getName(), e);
                     resolvedMetadata.add(fieldMeta);
                 }
             } else {

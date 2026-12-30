@@ -1,9 +1,6 @@
 package com.formatic.core.service;
 
 import com.formatic.core.form.SelectRadioOption;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
@@ -19,7 +16,7 @@ import java.util.stream.Collectors;
  */
 public class OptionsProviderService {
 
-    private static final Logger logger = LoggerFactory.getLogger(OptionsProviderService.class);
+    private static final System.Logger LOG = System.getLogger(OptionsProviderService.class.getName());
 
     private final OptionsProviderRegistry registry;
 
@@ -52,9 +49,9 @@ public class OptionsProviderService {
                 return convertToSelectOptions(result);
             }
 
-            logger.warn("No provider found for method: {}", providerMethodName);
+            LOG.log(System.Logger.Level.WARNING, "No provider found for method: {0}", providerMethodName);
         } catch (Exception e) {
-            logger.error("Error loading dynamic options for {}: {}",
+            LOG.log(System.Logger.Level.ERROR, "Error loading dynamic options for {0}: {1}",
                     providerMethodName, e.getMessage());
         }
 
@@ -68,7 +65,7 @@ public class OptionsProviderService {
             case Map<?, ?> map -> convertMapToSelectOptions((Map<String, String>) map);
             case null -> Collections.emptyList();
             default -> {
-                logger.warn("Unsupported return type for options: {}", result.getClass().getSimpleName());
+                LOG.log(System.Logger.Level.WARNING, "Unsupported return type for options: {0}", result.getClass().getSimpleName());
                 yield Collections.emptyList();
             }
         };

@@ -7,9 +7,6 @@ import com.formatic.core.annotation.CheckboxInput;
 import com.formatic.core.form.SelectRadioOption;
 import com.formatic.core.service.OptionsProviderService;
 import com.formatic.core.utils.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Collection;
@@ -41,7 +38,7 @@ import java.util.stream.Collectors;
  */
 public class CheckBoxHandler extends BaseFormFieldHandler<CheckboxInput> {
 
-    private static final Logger logger = LoggerFactory.getLogger(CheckBoxHandler.class);
+    private static final System.Logger LOG = System.getLogger(CheckBoxHandler.class.getName());
 
     private final OptionsProviderService optionsProviderService;
 
@@ -80,7 +77,7 @@ public class CheckBoxHandler extends BaseFormFieldHandler<CheckboxInput> {
         //"If options are defined for a boolean, they can be ignored or an exception can be thrown
         if (annotation.options().length > 0 || StringUtils.hasText(annotation.optionsProvider())) {
             //Log warning
-            logger.warn("Warning: Options defined for a simple boolean field are ignored");
+            LOG.log(System.Logger.Level.WARNING, "Options defined for a simple boolean field are ignored");
         }
     }
 
