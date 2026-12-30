@@ -98,7 +98,7 @@ dependencies {
 
 | Module | Purpose | Dependency behavior |
 |---|---|---|
-| `formatic-core` | Annotations, metadata, and field builders; independent of Spring and Thymeleaf | Brings Byte Buddy as a transitive runtime dependency. Logging and annotation-processing libraries are compile-time-only or processor dependencies. |
+| `formatic-core` | Annotations, metadata, and field builders; independent of Spring and Thymeleaf | Brings Byte Buddy as a transitive runtime dependency. Logs through the JDK's `System.Logger`, so no logging library is required; Spring Boot routes these messages to its own logging. The annotation processor's JavaPoet dependency is processor-only. |
 | `formatic-spring` | Spring Boot auto-configuration for metadata builders and option providers | Exposes `formatic-core` as an API dependency and uses the Spring Boot Web and Validation starters. Does not select a rendering engine. |
 | `formatic-render-thymeleaf` | Plain Java Thymeleaf renderer for Bootstrap, Tailwind CSS, and Bulma | Uses the rendering API and Thymeleaf, without Spring. |
 | `formatic-spring-boot-starter-thymeleaf` | Spring Boot integration and Spring MVC Thymeleaf templates for Bootstrap, Tailwind CSS, and Bulma | Exposes `formatic-spring` and the standalone Thymeleaf renderer; adds the Spring Boot Thymeleaf starter. |
