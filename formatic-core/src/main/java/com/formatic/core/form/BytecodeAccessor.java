@@ -1,20 +1,15 @@
 package com.formatic.core.form;
 
-import java.util.Collections;
 import java.util.List;
 
-public class BytecodeAccessor implements CachedFormMetadata {
-    private final List<FormFieldMetadata> metadata;
-    private final Object generatedAccessor;
-
-    public BytecodeAccessor(List<FormFieldMetadata> metadata, Object generatedAccessor) {
-        this.metadata = Collections.unmodifiableList(metadata);
-        this.generatedAccessor = generatedAccessor;
+/** Metadata cached by the bytecode builder once its accessor class is generated. */
+public record BytecodeAccessor(List<FormFieldMetadata> metadata) implements CachedFormMetadata {
+    public BytecodeAccessor {
+        metadata = List.copyOf(metadata);
     }
 
     @Override
     public List<FormFieldMetadata> getMetadata() {
         return metadata;
     }
-
 }
