@@ -580,7 +580,7 @@ class FormaticControllerIntegrationTest {
     }
 
     static Stream<String> formModes() {
-        return Stream.of("BYTECODE", "REFLECTION", "COMPILE_TIME_GENERATION");
+        return Stream.of("BYTECODE", "REFLECTION", "COMPILED", "COMPILE_TIME_GENERATION");
     }
 
     @ParameterizedTest
@@ -590,7 +590,7 @@ class FormaticControllerIntegrationTest {
         switch (mode) {
             case "BYTECODE" -> doThrow(failure).when(bytecodeBuilder).buildMetadata(Editor.class);
             case "REFLECTION" -> doThrow(failure).when(reflectionBuilder).buildMetadata(Editor.class);
-            case "COMPILE_TIME_GENERATION" -> doThrow(failure).when(compileTimeBuilder).buildMetadata(Editor.class);
+            case "COMPILED", "COMPILE_TIME_GENERATION" -> doThrow(failure).when(compileTimeBuilder).buildMetadata(Editor.class);
             default -> throw new IllegalArgumentException(mode);
         }
 

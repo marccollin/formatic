@@ -1,5 +1,8 @@
 package com.formatic.validation.jakarta;
 
+import com.formatic.core.access.FieldValueAccessor;
+import com.formatic.core.access.FieldValueAccessors;
+import com.formatic.core.access.FormaticMode;
 import com.formatic.core.annotation.CheckboxInput;
 import com.formatic.core.annotation.FormInput;
 import com.formatic.core.annotation.NestedForm;
@@ -10,7 +13,6 @@ import com.formatic.core.form.*;
 import jakarta.validation.ConstraintDeclarationException;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import jakarta.validation.ValidationException;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Array;
@@ -26,6 +28,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -62,9 +65,21 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
         }
     };
 
-    /** The cached binding plan of a form class, shared with {@link FormaticHiddenValues}. */
+    // The plan's accessors follow FieldValueAccessors.mode(), so they are cached per mode.
+    private static final ClassValue<Map<FormaticMode, List<Binding>>> MODE_PLANS = new ClassValue<>() {
+        @Override
+        protected Map<FormaticMode, List<Binding>> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
+
+    /**
+     * The cached binding plan of a form class, with the accessors of the application's mode;
+     * shared with {@link FormaticHiddenValues}.
+     */
     static List<Binding> bindings(Class<?> type) {
-        return PLANS.get(type);
+        return MODE_PLANS.get(type).computeIfAbsent(FieldValueAccessors.mode(),
+                mode -> PLANS.get(type).stream().map(binding -> binding.in(mode)).toList());
     }
 
     @Override
@@ -72,7 +87,7 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
         if (value == null) {
             return true;
         }
-        List<Binding> bindings = PLANS.get(value.getClass());
+        List<Binding> bindings = bindings(value.getClass());
         Map<String, Binding> byPath = bindings.stream().collect(Collectors.toMap(
                 binding -> binding.metadata().getName(), Function.identity()));
         var violations = VALUES.validate(bindings.stream().map(Binding::metadata).toList(),
@@ -112,8 +127,14 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
                 if (!nested && inputs.isEmpty()) {
                     continue;
                 }
-                if (Modifier.isStatic(field.getModifiers()) || !field.trySetAccessible()) {
+                if (Modifier.isStatic(field.getModifiers())) {
                     throw new ConstraintDeclarationException(prefix + field.getName() + ": field is not accessible");
+                }
+                try {
+                    FieldValueAccessors.of(field);
+                } catch (IllegalStateException exception) {
+                    throw new ConstraintDeclarationException(prefix + field.getName() + ": field is not accessible",
+                            exception);
                 }
                 var path = new ArrayList<>(parent);
                 path.add(field);
@@ -244,38 +265,41 @@ public final class FormaticConstraintValidator implements ConstraintValidator<Fo
         return metadata;
     }
 
-    record Binding(FormFieldMetadata metadata, List<Field> fields) {
+    record Binding(FormFieldMetadata metadata, List<Field> fields, List<FieldValueAccessor> accessors) {
+        Binding(FormFieldMetadata metadata, List<Field> fields) {
+            this(metadata, fields, List.of());
+        }
+
+        Binding in(FormaticMode mode) {
+            return new Binding(metadata, fields, fields.stream().map(field -> FieldValueAccessors.of(field, mode)).toList());
+        }
+
         Object read(Object root) {
             Object value = root;
-            try {
-                for (Field field : fields) {
-                    if (value == null) {
-                        return null;
-                    }
-                    value = field.get(value);
+            for (FieldValueAccessor accessor : accessors) {
+                if (value == null) {
+                    return null;
                 }
-                return value;
-            } catch (IllegalAccessException exception) {
-                throw new ValidationException(metadata.getName() + ": cannot read submission field", exception);
+                value = accessor.get(value);
             }
+            return value;
         }
 
         /** Sets the field to {@code null}, or to its default for a primitive; skipped under a null parent. */
         void clear(Object root) {
             Object parent = root;
-            try {
-                for (Field field : fields.subList(0, fields.size() - 1)) {
-                    parent = field.get(parent);
-                    if (parent == null) {
-                        return;
-                    }
+            for (FieldValueAccessor accessor : accessors.subList(0, accessors.size() - 1)) {
+                parent = accessor.get(parent);
+                if (parent == null) {
+                    return;
                 }
-                Field last = fields.getLast();
-                last.set(parent, defaultValue(last.getType()));
-            } catch (IllegalAccessException exception) {
-                throw new IllegalStateException(metadata.getName() + ": cannot clear an immutable field;"
-                        + " use FormaticHiddenValues.find instead", exception);
             }
+            FieldValueAccessor last = accessors.getLast();
+            if (!last.writable()) {
+                throw new IllegalStateException(metadata.getName() + ": cannot clear a final field or a private field without a setter;"
+                        + " use FormaticHiddenValues.find instead");
+            }
+            last.set(parent, defaultValue(fields.getLast().getType()));
         }
 
         static Object defaultValue(Class<?> type) {

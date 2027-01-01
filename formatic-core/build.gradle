@@ -1,3 +1,7 @@
+plugins {
+    id 'me.champeau.jmh'
+}
+
 description = 'Formatic Core - Framework agnostic core library'
 
 dependencies {
@@ -38,4 +42,12 @@ javadoc {
     }
     options.encoding = 'UTF-8'
     options.charSet = 'UTF-8'
+}
+// Benchmarks, run on demand: ./gradlew :formatic-core:jmh
+jmh {
+    fork = 1
+    warmupIterations = 3
+    iterations = 5
+    timeOnIteration = '1s'
+    warmup = '1s'
 }

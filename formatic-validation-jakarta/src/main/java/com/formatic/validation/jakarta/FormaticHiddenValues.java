@@ -41,7 +41,7 @@ public final class FormaticHiddenValues {
      * Clears the hidden fields that hold a value, setting them to {@code null} or to their
      * primitive default, and returns their paths.
      *
-     * @throws IllegalStateException if such a field cannot be written, as in a record
+     * @throws IllegalStateException if such a field is final, as in a record
      */
     public static Set<String> clear(Object form) {
         Objects.requireNonNull(form, "form");

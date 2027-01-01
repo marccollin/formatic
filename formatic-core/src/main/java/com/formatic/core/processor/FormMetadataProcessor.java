@@ -15,6 +15,7 @@ import javax.lang.model.SourceVersion;
 import javax.lang.model.element.*;
 import javax.lang.model.type.DeclaredType;
 import javax.lang.model.type.ArrayType;
+import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.tools.Diagnostic;
 
@@ -93,6 +94,7 @@ public class FormMetadataProcessor extends AbstractProcessor {
                             }
                             //Call the method that will analyze ALL the fields of this class
                             generateMetadataAccessor(classElement, fields);
+                            generateValueAccessor(classElement);
                         } catch (ConstraintValidationException e) {
                             processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, e.getMessage(), classElement);
                         } catch (IOException e) {
@@ -111,6 +113,107 @@ public class FormMetadataProcessor extends AbstractProcessor {
     }
 
     private record CollectedField(Element element, String prefix) {}
+
+    private static final ClassName FIELD_VALUE_ACCESSOR =
+            ClassName.get("com.formatic.core.access", "FieldValueAccessor");
+    private static final ClassName COMPILED_FIELD_VALUE_ACCESSOR =
+            ClassName.get("com.formatic.core.access", "CompiledFieldValueAccessor");
+
+    /**
+     * Generates {@code <Form>FormAccessor}, whose {@code accessor(String)} returns the accessor of
+     * each form field of the class: direct field access for a non-private field, otherwise its
+     * getter and setter. A private field without a getter gets no accessor, so reflection reads it.
+     */
+    private void generateValueAccessor(TypeElement classElement) throws IOException {
+        String packageName = processingEnv.getElementUtils().getPackageOf(classElement).getQualifiedName().toString();
+        String binaryName = processingEnv.getElementUtils().getBinaryName(classElement).toString();
+        String accessorName = binaryName.substring(packageName.isEmpty() ? 0 : packageName.length() + 1) + "FormAccessor";
+        var types = processingEnv.getTypeUtils();
+        TypeName owner = TypeName.get(types.erasure(classElement.asType()));
+        List<ExecutableElement> methods = processingEnv.getElementUtils().getAllMembers(classElement).stream()
+                .filter(member -> member.getKind() == ElementKind.METHOD)
+                .map(ExecutableElement.class::cast)
+                .filter(method -> !method.getModifiers().contains(Modifier.PRIVATE)
+                        && !method.getModifiers().contains(Modifier.STATIC))
+                .toList();
+
+        MethodSpec.Builder accessor = MethodSpec.methodBuilder("accessor")
+                .addModifiers(Modifier.PUBLIC, Modifier.STATIC)
+                .addAnnotation(AnnotationSpec.builder(SuppressWarnings.class)
+                        .addMember("value", "{$S, $S}", "unchecked", "rawtypes").build())
+                .returns(FIELD_VALUE_ACCESSOR)
+                .addParameter(String.class, "field")
+                .beginControlFlow("switch (field)");
+        for (Element field : classElement.getEnclosedElements()) {
+            if (field.getKind() != ElementKind.FIELD || field.getModifiers().contains(Modifier.STATIC)
+                    || field.getAnnotationMirrors().stream().noneMatch(annotation -> isInputAnnotation(annotation)
+                    || annotation.getAnnotationType().toString().equals("com.formatic.core.annotation.NestedForm"))) {
+                continue;
+            }
+            String name = field.getSimpleName().toString();
+            TypeMirror type = field.asType();
+            TypeName value = TypeName.get(types.erasure(type)).box();
+            boolean isPrivate = field.getModifiers().contains(Modifier.PRIVATE);
+            boolean isFinal = field.getModifiers().contains(Modifier.FINAL);
+            String location = classElement.getSimpleName() + "." + name;
+
+            CodeBlock getter;
+            if (!isPrivate) {
+                getter = CodeBlock.of("owner -> (($T) owner).$N", owner, name);
+            } else {
+                ExecutableElement method = findGetter(methods, classElement, name, type);
+                if (method == null) {
+                    processingEnv.getMessager().printMessage(Diagnostic.Kind.WARNING, location
+                            + ": private field without a getter; the compiled accessor reads it by reflection", field);
+                    continue;
+                }
+                getter = CodeBlock.of("owner -> (($T) owner).$N()", owner, method.getSimpleName());
+            }
+            CodeBlock setter;
+            if (isFinal) {
+                setter = CodeBlock.of("null");
+            } else if (!isPrivate) {
+                setter = CodeBlock.of("(owner, value) -> (($T) owner).$N = ($T) value", owner, name, value);
+            } else {
+                ExecutableElement method = findSetter(methods, name, type);
+                setter = method == null ? CodeBlock.of("null")
+                        : CodeBlock.of("(owner, value) -> (($T) owner).$N(($T) value)", owner, method.getSimpleName(), value);
+            }
+            accessor.addStatement("case $S: return new $T($S, $L, $L)", name, COMPILED_FIELD_VALUE_ACCESSOR,
+                    location, getter, setter);
+        }
+        accessor.addStatement("default: return null").endControlFlow();
+
+        TypeSpec type = TypeSpec.classBuilder(accessorName)
+                .addModifiers(Modifier.PUBLIC, Modifier.FINAL)
+                .addJavadoc("Field value accessors of {@link $T}, generated by Formatic.\n", owner)
+                .addMethod(MethodSpec.constructorBuilder().addModifiers(Modifier.PRIVATE).build())
+                .addMethod(accessor.build())
+                .addOriginatingElement(classElement)
+                .build();
+        JavaFile.builder(packageName, type).build().writeTo(processingEnv.getFiler());
+    }
+
+    private ExecutableElement findGetter(List<ExecutableElement> methods, TypeElement owner, String name, TypeMirror type) {
+        String capitalized = Character.toUpperCase(name.charAt(0)) + name.substring(1);
+        List<String> names = owner.getKind() == ElementKind.RECORD ? List.of(name)
+                : type.getKind() == TypeKind.BOOLEAN ? List.of("is" + capitalized, "get" + capitalized)
+                : List.of("get" + capitalized);
+        var types = processingEnv.getTypeUtils();
+        return methods.stream()
+                .filter(method -> names.contains(method.getSimpleName().toString()) && method.getParameters().isEmpty()
+                        && types.isSameType(types.erasure(method.getReturnType()), types.erasure(type)))
+                .findFirst().orElse(null);
+    }
+
+    private ExecutableElement findSetter(List<ExecutableElement> methods, String name, TypeMirror type) {
+        String setter = "set" + Character.toUpperCase(name.charAt(0)) + name.substring(1);
+        var types = processingEnv.getTypeUtils();
+        return methods.stream()
+                .filter(method -> method.getSimpleName().contentEquals(setter) && method.getParameters().size() == 1
+                        && types.isSameType(types.erasure(method.getParameters().getFirst().asType()), types.erasure(type)))
+                .findFirst().orElse(null);
+    }
 
     private List<CollectedField> collectFields(TypeElement type, String prefix, Set<String> ancestors) {
         String typeName = type.getQualifiedName().toString();

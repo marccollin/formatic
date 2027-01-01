@@ -510,11 +510,47 @@ The bundled form views expect `fields` and `formData`; `formName` and
 `BindingResult` immediately after the validated model attribute and return the
 same view on errors so Thymeleaf can render the field errors. The example uses
 the default bytecode builder; you can inject `ReflectionFormFieldMetadataBuilder`
-instead if that suits your application. Change the returned view to
+instead if that suits your application; see [Modes](#modes). Change the returned view to
 `bootstrap/forms/horizontal/form-base`, `tailwind/forms/vertical/form-base`,
 `tailwind/forms/horizontal/form-base`, or a Bulma view to select another bundled
 layout. The library does not create your routes, persist submissions, or decide
 what a successful POST should do.
+
+### Modes
+
+One setting, `FormaticMode`, decides how Formatic reads form classes, from the
+metadata down to the submitted values that `@FormaticValidated` and
+`FormaticHiddenValues` read and write:
+
+| Mode | Metadata | Field values |
+|---|---|---|
+| `REFLECTION` | `ReflectionFormFieldMetadataBuilder`, by reflection | accessible `Field`s |
+| `BYTECODE` (default) | `BytecodeFormFieldMetadataBuilder`, by reflection | one class per field, generated with Byte Buddy as a hidden nestmate of the DTO, so it reaches even private fields directly |
+| `COMPILED` | `CompileTimeFormFieldMetadataBuilder`, from the `<Form>FormMetadata` class of the annotation processor | the `<Form>FormAccessor` class of the annotation processor |
+
+With Spring Boot, set `formatic.mode` (`REFLECTION`, `BYTECODE`, or `COMPILED`).
+The builder of that mode is the one injected as `FormFieldMetadataBuilder`, and
+validation uses the same mode; the three builders stay available by their own
+type. Without Spring, call `FieldValueAccessors.mode(FormaticMode.COMPILED)` once
+at startup, before forms are validated.
+
+The bytecode builder generates the accessors of a form's fields, nested ones
+included, when it builds the metadata; the other modes create them at the first
+validation. In the `COMPILED` mode, the generated accessor reads a non-private
+field directly and a private one through its getter (`getX`, `isX` for a
+`boolean`, or the component accessor of a record), and writes it through its
+setter. A private field without a getter is read by reflection, and the compiler
+prints a warning for it; a private field without a setter, like a final field,
+cannot be written, so `FormaticHiddenValues.clear` refuses it. When an accessor
+cannot be generated, for example when a module does not open the DTO's package,
+or when the annotation processor did not run, Formatic falls back to reflection
+for that field.
+
+Reading the five fields of a small form takes about 34 ns with the Byte Buddy
+accessors, 41 ns with the compiled ones, and 61 ns by reflection
+(`./gradlew :formatic-core:jmh`): a difference that matters only in code that
+reads forms at a very high rate. `FieldValueAccessors.of(field)` gives an
+application the accessor of its own fields in the current mode.
 
 Start your Spring Boot application and open `/contact`. For CSS frameworks not
 included by a full-page bundled view, include the framework's assets in your
@@ -938,7 +974,8 @@ public String submit(@Valid @ModelAttribute("formData") ContactForm form, Bindin
 `clear` sets each hidden field that holds a value to `null`, or to its default
 for a primitive, and returns the cleared paths (such as `billing.cardHolder`).
 `find` returns the same paths without changing anything, for example to reject
-the request instead, and also works on records, which `clear` refuses with an
+the request instead, and also works on records, final fields, and, in the
+`COMPILED` mode, private fields without a setter, which `clear` refuses with an
 `IllegalStateException`. A field holds no value when it is `null`, an empty text,
 `false`, an empty collection or array, or a primitive at its default. This only
 concerns fields hidden by their condition: `@HiddenInput` fields are always
@@ -1608,7 +1645,7 @@ Open `http://localhost:8080/form` with the following query parameters. Enum valu
 | `class` | Fully qualified name of an annotated DTO, such as `com.formatic.example.dto.Editor` | Required |
 | `cssLibrary` | `BOOTSTRAP`, `TAILWIND`, or `BULMA` | Required |
 | `formLayout` | `VERTICAL` or `HORIZONTAL` | `VERTICAL` |
-| `mode` | `BYTECODE`, `REFLECTION`, or `COMPILE_TIME_GENERATION` | `BYTECODE` |
+| `mode` | `BYTECODE`, `REFLECTION`, or `COMPILED` (`COMPILE_TIME_GENERATION` is still accepted); selects the metadata builder only, as the value accessors follow `formatic.mode` | `BYTECODE` |
 
 The example module includes these DTOs. Use their fully qualified name as the `class` parameter:
 
@@ -1637,7 +1674,7 @@ http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=BOOT
 Tailwind vertical form using compile-time generated metadata:
 
 ```text
-http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=TAILWIND&formLayout=VERTICAL&mode=COMPILE_TIME_GENERATION
+http://localhost:8080/form?class=com.formatic.example.dto.Editor&cssLibrary=TAILWIND&formLayout=VERTICAL&mode=COMPILED
 ```
 
 Tailwind horizontal form:
