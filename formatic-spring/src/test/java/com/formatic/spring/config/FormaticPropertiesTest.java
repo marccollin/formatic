@@ -1,14 +1,22 @@
 package com.formatic.spring.config;
 
+import com.formatic.core.access.FieldValueAccessors;
+import com.formatic.core.access.FormaticMode;
 import com.formatic.core.annotation.NestedForm;
 import com.formatic.core.annotation.TextInput;
 import com.formatic.core.annotation.handler.TextInputHandler;
+import com.formatic.core.builder.BytecodeFormFieldMetadataBuilder;
+import com.formatic.core.builder.CompileTimeFormFieldMetadataBuilder;
+import com.formatic.core.builder.FormFieldMetadataBuilder;
+import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
 import com.formatic.core.form.FieldIdStyle;
 import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.service.OptionsProviderService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
@@ -30,12 +38,51 @@ class FormaticPropertiesTest {
                 .run(context -> assertThat(context).hasFailed());
     }
 
+    @AfterEach
+    void restoreTheDefaultMode() {
+        FieldValueAccessors.mode(FormaticMode.BYTECODE);
+    }
+
+    @ParameterizedTest
+    @EnumSource(FormaticMode.class)
+    void theModeSelectsTheInjectedBuilderAndTheValueAccessors(FormaticMode mode) {
+        runner.withPropertyValues("formatic.mode=" + mode).run(context -> {
+            FormaticProperties properties = context.getBean(FormaticProperties.class);
+            var configuration = new FormaticSpringAutoConfiguration(properties);
+            assertThat(FieldValueAccessors.mode()).isEqualTo(mode);
+
+            var reflection = configuration.formFieldMetadataBuilder(List.of(new TextInputHandler()), properties);
+            var bytecode = configuration.bytecodeFormFieldMetadataBuilder(List.of(new TextInputHandler()), properties);
+            var compiled = configuration.compileTimeFormFieldMetadataBuilder(
+                    mock(OptionsProviderService.class), reflection, properties);
+            var beans = new DefaultListableBeanFactory();
+            beans.registerSingleton("reflection", reflection);
+            beans.registerSingleton("bytecode", bytecode);
+            beans.registerSingleton("compiled", compiled);
+            FormFieldMetadataBuilder selected = configuration.formaticMetadataBuilder(properties,
+                    beans.getBeanProvider(ReflectionFormFieldMetadataBuilder.class),
+                    beans.getBeanProvider(BytecodeFormFieldMetadataBuilder.class),
+                    beans.getBeanProvider(CompileTimeFormFieldMetadataBuilder.class));
+            assertThat(selected).isSameAs(switch (mode) {
+                case REFLECTION -> reflection;
+                case BYTECODE -> bytecode;
+                case COMPILED -> compiled;
+            });
+        });
+    }
+
+    @Test
+    void theModeDefaultsToBytecode() {
+        runner.run(context -> assertThat(context.getBean(FormaticProperties.class).getMode())
+                .isEqualTo(FormaticMode.BYTECODE));
+    }
+
     @ParameterizedTest
     @EnumSource(FieldIdStyle.class)
     void allAutoConfiguredBuilderFactoriesUseTheConfiguredStyle(FieldIdStyle style) {
         runner.withPropertyValues("formatic.nested.id-style=" + style).run(context -> {
             FormaticProperties properties = context.getBean(FormaticProperties.class);
-            FormaticSpringAutoConfiguration configuration = new FormaticSpringAutoConfiguration();
+            FormaticSpringAutoConfiguration configuration = new FormaticSpringAutoConfiguration(properties);
             var reflection = configuration.formFieldMetadataBuilder(List.of(new TextInputHandler()), properties);
             var bytecode = configuration.bytecodeFormFieldMetadataBuilder(List.of(new TextInputHandler()), properties);
             var generated = configuration.compileTimeFormFieldMetadataBuilder(

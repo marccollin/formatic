@@ -1,14 +1,17 @@
 package com.formatic.spring.config;
 
+import com.formatic.core.access.FieldValueAccessors;
 import com.formatic.core.annotation.handler.*;
 import com.formatic.core.builder.BytecodeFormFieldMetadataBuilder;
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
 import com.formatic.core.builder.CompileTimeFormFieldMetadataBuilder;
+import com.formatic.core.builder.FormFieldMetadataBuilder;
 import com.formatic.core.service.OptionsProviderRegistry;
 import com.formatic.core.service.OptionsProviderService;
 import com.formatic.spring.registry.SpringOptionsProviderRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -16,6 +19,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Primary;
 
 import java.util.List;
 
@@ -37,8 +41,11 @@ public class FormaticSpringAutoConfiguration {
 
     private static final Logger logger = LoggerFactory.getLogger(FormaticSpringAutoConfiguration.class);
 
-    public FormaticSpringAutoConfiguration() {
+    public FormaticSpringAutoConfiguration(FormaticProperties properties) {
         logger.info("FormaticSpringAutoConfiguration is being loaded!");
+        // Validation reads field values in the same mode as the injected builder.
+        FieldValueAccessors.mode(properties.getMode());
+        logger.info("Formatic mode: {}", properties.getMode());
     }
 
     @Bean
@@ -153,6 +160,21 @@ public class FormaticSpringAutoConfiguration {
     @ConditionalOnMissingBean
     public CheckBoxHandler checkBoxHandler(OptionsProviderService optionsProviderService) {
         return new CheckBoxHandler(optionsProviderService);
+    }
+
+    /** The builder of the {@code formatic.mode} property, injected wherever a {@code FormFieldMetadataBuilder} is asked for. */
+    @Bean
+    @Primary
+    @ConditionalOnMissingBean(name = "formaticMetadataBuilder")
+    public FormFieldMetadataBuilder formaticMetadataBuilder(FormaticProperties properties,
+                                                            ObjectProvider<ReflectionFormFieldMetadataBuilder> reflection,
+                                                            ObjectProvider<BytecodeFormFieldMetadataBuilder> bytecode,
+                                                            ObjectProvider<CompileTimeFormFieldMetadataBuilder> compiled) {
+        return switch (properties.getMode()) {
+            case REFLECTION -> reflection.getObject();
+            case BYTECODE -> bytecode.getObject();
+            case COMPILED -> compiled.getObject();
+        };
     }
 
     @Bean

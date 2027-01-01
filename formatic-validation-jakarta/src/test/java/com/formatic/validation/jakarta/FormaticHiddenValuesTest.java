@@ -30,8 +30,27 @@ class FormaticHiddenValuesTest {
     }
 
     @FormaticValidated
+    static class FinalField {
+        @CheckboxInput private boolean callBack;
+        @TextInput(displayCondition = "callBack") private final String callBackTime;
+
+        FinalField(String callBackTime) {
+            this.callBackTime = callBackTime;
+        }
+    }
+
+    @FormaticValidated
     record Immutable(@CheckboxInput boolean callBack,
                      @TextInput(displayCondition = "callBack") String callBackTime) {
+    }
+
+    @Test
+    void finalFieldsOfOrdinaryClassesAreNotChangedEither() {
+        var form = new FinalField("forged");
+        assertThat(FormaticHiddenValues.find(form)).containsExactly("callBackTime");
+        assertThatIllegalStateException().isThrownBy(() -> FormaticHiddenValues.clear(form))
+                .withMessageContaining("callBackTime").withMessageContaining("final");
+        assertThat(form.callBackTime).isEqualTo("forged");
     }
 
     @Test

@@ -1,11 +1,11 @@
 package com.formatic.example.controller;
 
+import com.formatic.core.access.FormaticMode;
 import com.formatic.core.builder.BytecodeFormFieldMetadataBuilder;
 import com.formatic.core.builder.CompileTimeFormFieldMetadataBuilder;
 import com.formatic.core.form.FormFieldMetadata;
 import com.formatic.core.form.ConstraintValidationException;
 import com.formatic.core.builder.ReflectionFormFieldMetadataBuilder;
-import com.formatic.example.dto.BuilderMode;
 import com.formatic.example.dto.CssLibrary;
 import com.formatic.example.dto.Editor;
 import com.formatic.spring.render.SpringFormFieldLabels;
@@ -15,6 +15,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.InitBinder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.beans.PropertyEditorSupport;
 import java.lang.reflect.InvocationTargetException;
 import java.time.LocalDate;
 import java.util.List;
@@ -48,9 +51,20 @@ public class FormaticController {
         this.messages = messages;
     }
 
+    /** Accepts COMPILE_TIME_GENERATION, the name used by earlier versions, for the COMPILED mode. */
+    @InitBinder
+    void acceptOlderModeName(WebDataBinder binder) {
+        binder.registerCustomEditor(FormaticMode.class, new PropertyEditorSupport() {
+            @Override
+            public void setAsText(String text) {
+                setValue("COMPILE_TIME_GENERATION".equals(text) ? FormaticMode.COMPILED : FormaticMode.valueOf(text));
+            }
+        });
+    }
+
     @GetMapping("/form")
     public String showFormNew(@RequestParam("class") String className, @RequestParam("cssLibrary") CssLibrary cssLibrary,
-                              @RequestParam(required = false) BuilderMode mode,
+                              @RequestParam(required = false) FormaticMode mode,
                               @RequestParam(name = "formLayout", required = false) FormLayout formLayout, Model model, Locale locale)
             throws ClassNotFoundException, NoSuchMethodException, InvocationTargetException,
             InstantiationException, IllegalAccessException {
@@ -58,9 +72,9 @@ public class FormaticController {
 
         List<FormFieldMetadata> formMetadata = null;
 
-        if (mode == null || mode == BuilderMode.BYTECODE) {
+        if (mode == null || mode == FormaticMode.BYTECODE) {
             formMetadata = bytecodeBuilder.buildMetadata(formClass);
-        } else if(mode==BuilderMode.REFLECTION){
+        } else if (mode == FormaticMode.REFLECTION) {
             formMetadata = reflectionFormFieldMetadataBuilder.buildMetadata(formClass);
         } else{
             formMetadata = compileTimeFormFieldMetadataBuilder.buildMetadata(formClass);

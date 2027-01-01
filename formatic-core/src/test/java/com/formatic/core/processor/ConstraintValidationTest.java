@@ -145,6 +145,38 @@ class ConstraintValidationTest {
     }
 
     @Test
+    void compiledAccessorsUseFieldsOrGettersAndWarnAboutPrivateFieldsWithoutOne() throws Exception {
+        Path file = directory.resolve("AccessorForm.java");
+        Files.writeString(file, """
+                package fixture;
+                import com.formatic.core.annotation.*;
+                public class AccessorForm {
+                    @TextInput String direct;
+                    @TextInput private String bean;
+                    @TextInput private String readOnly;
+                    @CheckboxInput private boolean active;
+                    @TextInput private String hidden;
+                    public String getBean() { return bean; }
+                    public void setBean(String bean) { this.bean = bean; }
+                    public String getReadOnly() { return readOnly; }
+                    public boolean isActive() { return active; }
+                    public void setActive(boolean active) { this.active = active; }
+                }
+                """);
+        var diagnostics = compile(file, true, true).getDiagnostics();
+        assertThat(diagnostics).filteredOn(diagnostic -> diagnostic.getKind() == Diagnostic.Kind.WARNING)
+                .extracting(diagnostic -> diagnostic.getMessage(null))
+                .containsExactly("AccessorForm.hidden: private field without a getter; the compiled accessor reads it by reflection");
+        String accessor = Files.readString(directory.resolve("fixture/AccessorFormFormAccessor.java"));
+        assertThat(accessor)
+                .contains("((AccessorForm) owner).direct, (owner, value) -> ((AccessorForm) owner).direct = (String) value")
+                .contains("((AccessorForm) owner).getBean(), (owner, value) -> ((AccessorForm) owner).setBean((String) value)")
+                .contains("((AccessorForm) owner).getReadOnly(), null")
+                .contains("((AccessorForm) owner).isActive(), (owner, value) -> ((AccessorForm) owner).setActive((Boolean) value)")
+                .doesNotContain("case \"hidden\"");
+    }
+
+    @Test
     void allBuildersAcceptValidConstraintsAndCacheMetadata() {
         List<FormFieldAnnotationHandler<?>> handlers = List.of(
                 new TextInputHandler(), new NumberInputHandler(), new DateInputHandler());
@@ -182,6 +214,10 @@ class ConstraintValidationTest {
     }
 
     private DiagnosticCollector<JavaFileObject> compile(Path source, boolean processor) throws Exception {
+        return compile(source, processor, !processor);
+    }
+
+    private DiagnosticCollector<JavaFileObject> compile(Path source, boolean processor, boolean succeeds) throws Exception {
         var compiler = ToolProvider.getSystemJavaCompiler();
         var diagnostics = new DiagnosticCollector<JavaFileObject>();
         Path coreClasses = Path.of(TextInput.class.getProtectionDomain().getCodeSource().getLocation().toURI());
@@ -192,7 +228,7 @@ class ConstraintValidationTest {
             var task = compiler.getTask(null, manager, diagnostics, options, null,
                     manager.getJavaFileObjects(source.toFile()));
             if (processor) task.setProcessors(List.of(new FormMetadataProcessor()));
-            assertThat(task.call()).isEqualTo(!processor);
+            assertThat(task.call()).isEqualTo(succeeds);
         }
         return diagnostics;
     }
