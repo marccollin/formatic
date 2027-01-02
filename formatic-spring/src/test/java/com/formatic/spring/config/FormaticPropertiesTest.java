@@ -17,9 +17,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 import java.util.List;
 
@@ -69,6 +72,48 @@ class FormaticPropertiesTest {
                 case COMPILED -> compiled;
             });
         });
+    }
+
+    private final ApplicationContextRunner autoConfigured = new ApplicationContextRunner()
+            .withConfiguration(AutoConfigurations.of(FormaticSpringAutoConfiguration.class));
+
+    @Test
+    void theBuilderOfTheModeIsInjectedByDefault() {
+        autoConfigured.withPropertyValues("formatic.mode=REFLECTION").run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context.getBean(FormFieldMetadataBuilder.class))
+                    .isSameAs(context.getBean(ReflectionFormFieldMetadataBuilder.class));
+        });
+    }
+
+    @Test
+    void anApplicationBuilderMarkedPrimaryReplacesTheFormaticOne() {
+        autoConfigured.withUserConfiguration(PrimaryBuilderConfiguration.class).run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context).doesNotHaveBean("formaticMetadataBuilder");
+            assertThat(context.getBean(FormFieldMetadataBuilder.class))
+                    .isSameAs(context.getBean("applicationBuilder"));
+            assertThat(context).hasSingleBean(BytecodeFormFieldMetadataBuilder.class);
+        });
+    }
+
+    @Test
+    void aBeanNamedFormaticMetadataBuilderReplacesTheFormaticOne() {
+        autoConfigured.withBean("formaticMetadataBuilder", FormFieldMetadataBuilder.class,
+                () -> type -> List.of()).run(context -> {
+            assertThat(context).hasNotFailed();
+            assertThat(context.getBean("formaticMetadataBuilder", FormFieldMetadataBuilder.class)
+                    .buildMetadata(Customer.class)).isEmpty();
+        });
+    }
+
+    @Configuration(proxyBeanMethods = false)
+    static class PrimaryBuilderConfiguration {
+        @Bean
+        @Primary
+        FormFieldMetadataBuilder applicationBuilder() {
+            return type -> List.of();
+        }
     }
 
     @Test
