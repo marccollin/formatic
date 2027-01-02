@@ -18,7 +18,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Primary;
 
 import java.util.List;
@@ -28,14 +27,12 @@ import java.util.List;
  * <p>
  * This class registers default beans (form field input handlers, services, and registries)
  * only if no other user-defined beans of the same type are found in the Spring context.
- * It also scans the base package to discover other Formatic components.
  * <p>
  * The configuration is conditionally activated only if the class
  * `com.formatic.core.builder.FormFieldMetadataBuilder` is present on the classpath.
  */
 @AutoConfiguration
 @EnableConfigurationProperties(FormaticProperties.class)
-@ComponentScan(basePackages = "com.formatic")
 @ConditionalOnClass(name = "com.formatic.core.builder.ReflectionFormFieldMetadataBuilder")
 public class FormaticSpringAutoConfiguration {
 
@@ -145,12 +142,14 @@ public class FormaticSpringAutoConfiguration {
     }
 
     @Bean
+    @ConditionalOnMissingBean
     public OptionsProviderRegistry optionsProviderRegistry(ApplicationContext applicationContext) {
         //Spring will automatically inject the ApplicationContext
         return new SpringOptionsProviderRegistry(applicationContext);
     }
 
     @Bean
+    @ConditionalOnMissingBean
     public OptionsProviderService optionsProviderService(OptionsProviderRegistry registry) {
         //Spring will inject the OptionsProviderRegistry bean we just defined (or another if present)
         return new OptionsProviderService(registry);
@@ -162,10 +161,16 @@ public class FormaticSpringAutoConfiguration {
         return new CheckBoxHandler(optionsProviderService);
     }
 
-    /** The builder of the {@code formatic.mode} property, injected wherever a {@code FormFieldMetadataBuilder} is asked for. */
+    /**
+     * The builder of the {@code formatic.mode} property, injected wherever a
+     * {@code FormFieldMetadataBuilder} is asked for. Not created when the application declares
+     * its own {@code FormFieldMetadataBuilder} of another class, or a bean of this name.
+     */
     @Bean
     @Primary
-    @ConditionalOnMissingBean(name = "formaticMetadataBuilder")
+    @ConditionalOnMissingBean(name = "formaticMetadataBuilder", value = FormFieldMetadataBuilder.class,
+            ignored = {ReflectionFormFieldMetadataBuilder.class, BytecodeFormFieldMetadataBuilder.class,
+                    CompileTimeFormFieldMetadataBuilder.class})
     public FormFieldMetadataBuilder formaticMetadataBuilder(FormaticProperties properties,
                                                             ObjectProvider<ReflectionFormFieldMetadataBuilder> reflection,
                                                             ObjectProvider<BytecodeFormFieldMetadataBuilder> bytecode,
