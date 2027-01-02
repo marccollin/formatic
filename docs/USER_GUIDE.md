@@ -428,7 +428,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.marccollin:formatic-spring-boot-starter-thymeleaf:0.5.0'
+    implementation 'io.github.marccollin:formatic-spring-boot-starter-thymeleaf:0.6.0'
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 }
@@ -1467,9 +1467,9 @@ In the local composite build described above, use:
 
 ```groovy
 dependencies {
-    implementation 'io.github.marccollin:formatic-render-jte:0.5.0'
+    implementation 'io.github.marccollin:formatic-render-jte:0.6.0'
     // Add this only if you use the Spring Boot builders or MVC binding adapter:
-    implementation 'io.github.marccollin:formatic-spring:0.5.0'
+    implementation 'io.github.marccollin:formatic-spring:0.6.0'
 }
 ```
 
@@ -1514,7 +1514,7 @@ With the local composite build, add:
 
 ```groovy
 dependencies {
-    implementation 'io.github.marccollin:formatic-render-pebble:0.5.0'
+    implementation 'io.github.marccollin:formatic-render-pebble:0.6.0'
 }
 ```
 
@@ -1602,7 +1602,7 @@ while retaining the original Spring MVC templates and their override paths.
 For a plain Java application, add only:
 
 ```groovy
-implementation 'io.github.marccollin:formatic-render-thymeleaf:0.5.0'
+implementation 'io.github.marccollin:formatic-render-thymeleaf:0.6.0'
 ```
 
 Select a template explicitly. The bundled template supports all three

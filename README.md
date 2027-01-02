@@ -68,7 +68,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.marccollin:formatic-spring-boot-starter-thymeleaf:0.5.0'
+    implementation 'io.github.marccollin:formatic-spring-boot-starter-thymeleaf:0.6.0'
 }
 ```
 
@@ -78,13 +78,13 @@ dependencies {
 <dependency>
     <groupId>io.github.marccollin</groupId>
     <artifactId>formatic-spring-boot-starter-thymeleaf</artifactId>
-    <version>0.5.0</version>
+    <version>0.6.0</version>
 </dependency>
 ```
 
 Other modules (for example `formatic-render-jte`, `formatic-render-pebble`, `formatic-schema-json`, or `formatic-validation-jakarta`) use the same group ID and version; see the module table below.
 
-> Formatic is at `0.5.0`, so the API may still change before `1.0.0`. Java package names remain `com.formatic.*`.
+> Formatic is at `0.6.0`, so the API may still change before `1.0.0`. Java package names remain `com.formatic.*`.
 
 To work on Formatic itself, applications in this repository's multi-project build can depend on a project module:
 
